@@ -1,6 +1,6 @@
 <view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
   <view class="card">
-    <view class="theme-row"><text>深色模式「静夜」</text><switch checked="{{theme === 'dark'}}" color="#2F9E86" bindchange="onThemeChange" /></view>
+    <view class="theme-row"><text>深色模式「静夜」</text><switch checked="{{theme === 'dark'}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="onThemeChange" /></view>
   </view>
   <view class="card" wx:if="{{s}}">
     <view class="label">戒酒起始日</view>

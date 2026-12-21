@@ -39,7 +39,6 @@
     <view class="card-title">身体正在恢复</view>
     <view>{{stageText}}</view>
     <view class="muted" style="margin-top:12rpx;">清醒 {{st.soberDays}} 天 / 共 {{st.dayNumber}} 天（{{st.soberPct}}%）· 喝酒日 {{st.drankDays}} 天，破戒不清零</view>
-    <view class="muted" style="margin-top:12rpx;">以上为一般科普口径，个体差异很大，不构成医疗建议。出现严重不适请及时就医。</view>
   </view>
   <view class="bottom-space"></view>
 

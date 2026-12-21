@@ -5,6 +5,3 @@
 .tab.active { color: var(--primary); opacity: 1; font-weight: 700; }
 .icon { font-size: 40rpx; line-height: 1.1; }
 .text { font-size: 22rpx; margin-top: 4rpx; }
-.tab-sos { position: relative; }
-.sos-btn { width: 132rpx; height: 132rpx; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; margin-top: -64rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,.45); border: 6rpx solid var(--bg); }
-.sos-text { color: var(--on-primary); font-size: 30rpx; font-weight: 800; }

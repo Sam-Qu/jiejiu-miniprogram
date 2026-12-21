@@ -13,6 +13,15 @@ assert.ok(!app.permission['scope.record']);
 assert.ok(app.permission['scope.writePhotosAlbum']);
 assert.ok(tab.indexOf('pages/ai') < 0);
 assert.ok(tab.indexOf('AI伙伴') < 0);
+assert.ok(tab.indexOf("text: 'SOS'") >= 0);
+assert.ok(tab.indexOf('想喝了') < 0);
+
+const home = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
+assert.ok(home.indexOf('身体正在恢复') >= 0);
+assert.ok(home.indexOf('清醒 {{st.soberDays}}') >= 0);
+assert.ok(home.indexOf('以上为一般科普口径') < 0);
+assert.ok(fs.readFileSync(path.join(root, 'pages/achieve/achieve.wxml'), 'utf8').indexOf('不构成医疗建议') >= 0);
+assert.ok(fs.readFileSync(path.join(root, 'custom-tab-bar/index.wxml'), 'utf8').indexOf('sos-btn') < 0);
 
 ['pages/index/index.wxml', 'pages/records/records.wxml', 'pages/sos/sos.wxml',
   'pages/achieve/achieve.wxml', 'pages/settings/settings.wxml', 'pages/setup/setup.wxml',

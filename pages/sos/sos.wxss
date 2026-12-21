@@ -3,7 +3,7 @@
 .sub { padding: 0 48rpx; }
 .breath-wrap { position: relative; height: 480rpx; display: flex; align-items: center; justify-content: center; margin-top: 20rpx; }
 .breath { width: 300rpx; height: 300rpx; border-radius: 50%; background: radial-gradient(circle, rgba(79,195,168,.85), rgba(47,158,134,.25) 70%); }
-.phase { position: absolute; white-space: pre-line; text-align: center; font-size: 40rpx; font-weight: 700; color: var(--bg); }
+.phase { position: absolute; white-space: pre-line; text-align: center; font-size: 40rpx; font-weight: 700; color: #1F2D2A; }
 .count { font-size: 56rpx; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
 .main-btn { margin: 28rpx 48rpx; height: 96rpx; line-height: 96rpx; font-size: 32rpx; }
 .reason-card, .card { text-align: left; }
@@ -12,7 +12,7 @@
 .tip { margin-bottom: 16rpx; line-height: 1.6; }
 .chips { display: flex; flex-wrap: wrap; gap: 14rpx; margin-bottom: 20rpx; }
 .chip { padding: 14rpx 26rpx; border-radius: 999rpx; background: var(--card-alt); color: var(--text-sub); font-size: 28rpx; border: 3rpx solid transparent; }
-.chip.on { background: var(--primary); color: #fff; font-weight: 700; border: 3rpx solid var(--gold); }
+.chip.on { background: var(--primary); color: var(--on-primary); font-weight: 700; border: 3rpx solid var(--gold); }
 .cope-line { font-size: 32rpx; line-height: 1.65; margin-bottom: 8rpx; }
 .refusal { font-size: 30rpx; line-height: 1.55; padding: 18rpx 0; border-bottom: 2rpx solid var(--track); }
 .row { display: flex; justify-content: space-between; align-items: center; margin-top: 20rpx; font-size: 30rpx; }
