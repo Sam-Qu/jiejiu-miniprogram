@@ -30,7 +30,7 @@
   <view class="card">
     <view class="card-title">渴望记录</view>
     <button class="btn-gold" bindtap="openAdd">记一次想喝</button>
-    <view wx:for="{{cravings}}" wx:key="ts" class="craving-row">
+      <view wx:for="{{cravings}}" wx:key="id" class="craving-row">
       <view>
         <view>{{item.scene}} · 强度 {{item.intensity}}/10{{item.drank ? ' · 喝了' : ' · 没喝，扛过去了'}}</view>
         <view class="muted">{{item.timeText}}</view>
@@ -45,7 +45,7 @@
       <view class="card-title">记一次想喝</view>
       <view class="row"><text>什么时间？</text><view style="display:flex;gap:12rpx;"><picker mode="date" value="{{date}}" end="{{maxDate}}" bindchange="dateChange"><view class="chip on">{{date}}</view></picker><picker mode="time" value="{{time}}" bindchange="timeChange"><view class="chip on">{{time}}</view></picker></view></view>
       <view class="label">强度：{{intensity}} / 10</view>
-      <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="intensityChange"></slider>
+      <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="intensityChange"></slider>
       <view class="label">什么场景？</view>
       <view class="chips">
         <view wx:for="{{scenes}}" wx:key="*this" class="chip {{scene===item?'on':''}}" data-s="{{item}}" bindtap="pickScene">{{item}}</view>

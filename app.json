@@ -1,5 +1,6 @@
 {
   "cloud": true,
+  "__usePrivacyCheck__": true,
   "pages": [
     "pages/index/index",
     "pages/records/records",
@@ -7,7 +8,8 @@
     "pages/achieve/achieve",
     "pages/ai/ai",
     "pages/settings/settings",
-    "pages/setup/setup"
+    "pages/setup/setup",
+    "pages/privacy/privacy"
   ],
   "sitemapLocation": "sitemap.json",
   "style": "v2",
@@ -48,7 +50,10 @@
   "lazyCodeLoading": "requiredComponents",
   "permission": {
     "scope.record": {
-      "desc": "用于语音和AI伙伴聊天"
+      "desc": "用于按住说话，把语音转成文字后与 AI 伙伴交流"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于把戒酒成就海报保存到相册"
     }
   }
 }

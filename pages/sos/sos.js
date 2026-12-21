@@ -16,13 +16,30 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().setData({ selected: 2 });
     const d = store.load();
     this.setData({ reason: d.settings.reason, dayNumber: store.stats(d).dayNumber });
+    if (this._paused && this.data.running) {
+      this._paused = false;
+      this.resumeTimers();
+    }
   },
-  onHide() { this.stopAll(); },
-  onUnload() { this.stopAll(); },
-  stopAll() { if (this.breathTimer) clearTimeout(this.breathTimer); if (this.countTimer) clearInterval(this.countTimer); },
+  onHide() {
+    if (this.data.running) {
+      this.stopAll();
+      this._paused = true;
+    } else {
+      this.stopAll();
+    }
+  },
+  onUnload() { this.stopAll(); this._paused = false; },
+  stopAll() { if (this.breathTimer) clearTimeout(this.breathTimer); if (this.countTimer) clearInterval(this.countTimer); this.breathTimer = null; this.countTimer = null; },
   start() {
+    this._phaseIndex = 0;
+    this._paused = false;
     this.setData({ running: true, done: false, remain: 600, remainText: '10:00' });
-    this.runPhase(0);
+    this.resumeTimers();
+  },
+  resumeTimers() {
+    this.stopAll();
+    this.runPhase(this._phaseIndex || 0);
     this.countTimer = setInterval(() => {
       const r = this.data.remain - 1;
       if (r <= 0) { this.finish(); return; }
@@ -31,12 +48,14 @@ Page({
   },
   runPhase(i) {
     if (!this.data.running) return;
+    this._phaseIndex = i;
     const p = PHASES[i % PHASES.length];
     this.setData({ phase: p.name, scale: p.scale, transSecs: p.secs });
     this.breathTimer = setTimeout(() => this.runPhase(i + 1), p.secs * 1000);
   },
   finish() {
     this.stopAll();
+    this._paused = false;
     this.setData({ running: false, done: true, phase: '这一波过去了', scale: 1, transSecs: 1, remain: 0, remainText: '0:00' });
   },
   stopEarly() { this.finish(); },
@@ -45,8 +64,11 @@ Page({
   saveRecord() {
     const d = store.load(); const now = new Date();
     d.cravings.push({ ts: now.getTime(), date: store.todayStr(), hour: now.getHours(), intensity: this.data.intensity, scene: 'SOS', drank: this.data.drank });
-    store.save(d);
+    if (!store.save(d)) {
+      wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' });
+      return;
+    }
     wx.showToast({ title: this.data.drank ? '记下了，明天继续' : '扛过去了，记一功', icon: 'none' });
-    this.setData({ done: false, phase: '准备好了\n就开始' });
+    this.setData({ done: false, phase: '准备好了\n就开始', intensity: 5, drank: false, remain: 600, remainText: '10:00' });
   }
 });

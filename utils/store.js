@@ -1,37 +1,136 @@
-// 数据层：全部存本地 wx.setStorageSync，不上传
+// 数据层：打卡和设置存本地 wx.setStorageSync。AI 对话/语音会走云函数，见隐私说明页。
 const KEY = 'jiejiu_data_v1';
 function pad0(n) { return n < 10 ? '0' + n : '' + n; }
 function todayDefault() { const d = new Date(); return d.getFullYear() + '-' + pad0(d.getMonth() + 1) + '-' + pad0(d.getDate()); }
 
-const DEFAULT_SETTINGS = {
-  startDate: todayDefault(),   // 戒酒起始日：新用户默认使用当天
-  dailyMl: 100,              // 平时一天喝多少 ml（2两=100ml）
-  degree: 52,                // 度数
-  bottleMl: 500,             // 一瓶容量 ml
-  bottlePrice: 0,            // 一瓶价格 元（用户自己填）
-  wineName: '',              // 常喝的酒（用户自己填）
-  mode: 'quit',              // quit=全戒 taper=减量
-  taperTargetMl: 50,         // 减量目标 ml/天
-  reason: '为了身体，为了家人，也为了自己说了算。'
-};
+function defaultSettings() {
+  return {
+    startDate: todayDefault(),   // 戒酒起始日：新用户默认使用当天
+    dailyMl: 100,              // 平时一天喝多少 ml（2两=100ml）
+    degree: 52,                // 度数
+    bottleMl: 500,             // 一瓶容量 ml
+    bottlePrice: 0,            // 一瓶价格 元（用户自己填）
+    wineName: '',              // 常喝的酒（用户自己填）
+    mode: 'quit',              // quit=全戒 taper=减量
+    taperTargetMl: 50,         // 减量目标 ml/天
+    reason: '为了身体，为了家人，也为了自己说了算。'
+  };
+}
+
+const DEFAULT_SETTINGS = defaultSettings();
+
+function isDateStr(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parseDate(s).getTime());
+}
+
+function clampNum(n, min, max, fallback) {
+  n = typeof n === 'number' ? n : parseFloat(n);
+  if (!isFinite(n)) return fallback;
+  if (n < min) return min;
+  if (n > max) return max;
+  return n;
+}
+
+function sanitizeSettings(raw) {
+  const base = defaultSettings();
+  const s = Object.assign({}, base, raw && typeof raw === 'object' ? raw : {});
+  if (!isDateStr(s.startDate)) s.startDate = base.startDate;
+  if (s.startDate > todayDefault()) s.startDate = todayDefault();
+  s.dailyMl = clampNum(s.dailyMl, 0, 5000, base.dailyMl);
+  s.degree = clampNum(s.degree, 0, 100, base.degree);
+  s.bottleMl = clampNum(s.bottleMl, 0, 5000, base.bottleMl);
+  s.bottlePrice = clampNum(s.bottlePrice, 0, 100000, base.bottlePrice);
+  s.taperTargetMl = clampNum(s.taperTargetMl, 0, 5000, base.taperTargetMl);
+  s.wineName = String(s.wineName || '').slice(0, 40);
+  s.reason = String(s.reason || base.reason).slice(0, 200);
+  s.mode = s.mode === 'taper' ? 'taper' : 'quit';
+  return s;
+}
+
+function sanitizeCheckins(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  Object.keys(raw).forEach(k => {
+    const c = raw[k];
+    if (!isDateStr(k) || !c || typeof c !== 'object') return;
+    out[k] = {
+      mood: clampNum(c.mood, 0, 4, 2),
+      craving: clampNum(c.craving, 0, 10, 0),
+      drank: !!c.drank,
+      note: c.note ? String(c.note).slice(0, 200) : '',
+      ts: typeof c.ts === 'number' ? c.ts : Date.now()
+    };
+  });
+  return out;
+}
+
+function sanitizeCravings(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(c => c && typeof c === 'object').map(c => {
+    const ts = typeof c.ts === 'number' && isFinite(c.ts) ? c.ts : Date.now();
+    const date = isDateStr(c.date) ? c.date : dateStr(ts);
+    const hour = clampNum(c.hour, 0, 23, new Date(ts).getHours());
+    return {
+      ts,
+      date,
+      hour,
+      intensity: clampNum(c.intensity, 0, 10, 0),
+      scene: String(c.scene || '未填写').slice(0, 20),
+      drank: !!c.drank
+    };
+  }).slice(-500);
+}
 
 function load() {
   let d = null;
   try { d = wx.getStorageSync(KEY); } catch (e) { d = null; }
   if (!d || typeof d !== 'object') {
-    d = { settings: Object.assign({}, DEFAULT_SETTINGS), checkins: {}, cravings: [], setupDone: false };
+    d = { settings: defaultSettings(), checkins: {}, cravings: [], setupDone: false };
   }
-  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
-  d.checkins = d.checkins || {};   // { '2026-12-19': {mood, craving, drank, note, ts} }
-  d.cravings = d.cravings || [];   // [{ts, date, hour, intensity, scene, drank}]
+  d.settings = sanitizeSettings(d.settings);
+  d.checkins = sanitizeCheckins(d.checkins);
+  d.cravings = sanitizeCravings(d.cravings);
+  d.setupDone = !!d.setupDone;
   return d;
 }
-function save(d) { try { wx.setStorageSync(KEY, d); } catch (e) {} }
+
+function save(d) {
+  try {
+    wx.setStorageSync(KEY, d);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function dateStr(ts) { const d = new Date(ts); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function todayStr() { return dateStr(Date.now()); }
-function parseDate(s) { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function parseDate(s) {
+  if (typeof s !== 'string') return new Date(NaN);
+  const p = s.split('-');
+  if (p.length !== 3) return new Date(NaN);
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+
+function validateSettings(s) {
+  if (!s || typeof s !== 'object') return '设置数据无效';
+  if (!isDateStr(s.startDate)) return '请选择有效的起始日';
+  if (s.startDate > todayStr()) return '起始日不能晚于今天';
+  const dailyMl = parseFloat(s.dailyMl);
+  if (!isFinite(dailyMl) || dailyMl < 0 || dailyMl > 5000) return '请填写合理的每日酒量';
+  const degree = parseFloat(s.degree);
+  if (!isFinite(degree) || degree < 0 || degree > 100) return '度数应在 0 到 100 之间';
+  const bottleMl = parseFloat(s.bottleMl);
+  if (!isFinite(bottleMl) || bottleMl <= 0 || bottleMl > 5000) return '请填写合理的单瓶容量';
+  const bottlePrice = parseFloat(s.bottlePrice);
+  if (!isFinite(bottlePrice) || bottlePrice < 0 || bottlePrice > 100000) return '请填写合理的单瓶价格';
+  if (s.mode === 'taper') {
+    const t = parseFloat(s.taperTargetMl);
+    if (!isFinite(t) || t < 0 || t > 5000) return '请填写合理的减量目标';
+  }
+  return '';
+}
 
 // 里程碑（天）
 const MILESTONES = [1, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1095];
@@ -52,7 +151,8 @@ const RECOVERY = [
 function stats(d, now) {
   now = now || Date.now();
   const s = d.settings;
-  const start = parseDate(s.startDate).getTime();
+  const startDate = parseDate(s.startDate);
+  const start = isNaN(startDate.getTime()) ? now : startDate.getTime();
   const elapsedMs = Math.max(0, now - start);
   const totalDays = Math.floor(elapsedMs / 86400000);       // 完整天数
   const dayNumber = totalDays + 1;                            // 第几天（起始日=第1天）
@@ -76,8 +176,8 @@ function stats(d, now) {
 
   // 清醒占比：起始日到今天（含）共 dayNumber 天，喝了酒的天数从打卡/渴望记录统计
   const drankDates = {};
-  Object.keys(d.checkins).forEach(k => { if (d.checkins[k].drank) drankDates[k] = true; });
-  d.cravings.forEach(c => { if (c.drank) drankDates[c.date] = true; });
+  Object.keys(d.checkins || {}).forEach(k => { if (d.checkins[k] && d.checkins[k].drank) drankDates[k] = true; });
+  (d.cravings || []).forEach(c => { if (c && c.drank) drankDates[c.date] = true; });
   const drankDays = Object.keys(drankDates).filter(k => k >= s.startDate && k <= dateStr(now)).length;
   const soberDays = Math.max(0, dayNumber - drankDays);
   const soberPct = dayNumber > 0 ? Math.round(soberDays / dayNumber * 100) : 100;
@@ -92,9 +192,13 @@ function stats(d, now) {
     savedPerDay, purePerDay, moneySaved, pureSaved, bottlesSaved,
     nextMilestone: next, prevMilestone: prev, ringPct,
     drankDays, soberDays, soberPct, stage, nextStage,
-    checkedToday: !!d.checkins[todayStr()],
-    todayCheckin: d.checkins[todayStr()] || null
+    checkedToday: !!(d.checkins && d.checkins[todayStr()]),
+    todayCheckin: (d.checkins && d.checkins[todayStr()]) || null
   };
 }
 
-module.exports = { KEY, DEFAULT_SETTINGS, MILESTONES, RECOVERY, load, save, pad, dateStr, todayStr, parseDate, stats };
+module.exports = {
+  KEY, DEFAULT_SETTINGS, MILESTONES, RECOVERY,
+  load, save, pad, dateStr, todayStr, parseDate, stats,
+  defaultSettings, validateSettings, isDateStr
+};

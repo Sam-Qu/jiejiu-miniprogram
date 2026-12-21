@@ -1,10 +1,10 @@
 <view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
   <image class="logo" src="{{theme === 'dark' ? '/images/logo-dark.png' : '/images/logo-light.png'}}" mode="aspectFit"></image>
   <view class="title">从今天开始</view>
-  <view class="muted sub">确认一下你的情况，之后随时能在设置里改。数据只存在你的手机里。</view>
-  <view class="card">
+  <view class="muted sub">确认一下你的情况，之后随时能在设置里改。打卡记录存在本机；使用 AI 伙伴时，对话和语音会发送到云端处理。</view>
+  <view class="card" wx:if="{{s}}">
     <view class="label">戒酒起始日</view>
-    <picker mode="date" value="{{s.startDate}}" bindchange="dateChange"><view class="picker-val">{{s.startDate}}</view></picker>
+    <picker mode="date" value="{{s.startDate}}" end="{{today}}" bindchange="dateChange"><view class="picker-val">{{s.startDate}}</view></picker>
     <view class="label">目标</view>
     <view class="modes">
       <view class="mode {{s.mode==='quit'?'on':''}}" data-m="quit" bindtap="pickMode">全戒</view>
@@ -28,6 +28,7 @@
     <view class="label">你为什么戒酒？（想喝的时候会提醒你）</view>
     <textarea value="{{s.reason}}" data-k="reason" bindinput="field" auto-height></textarea>
     <button class="btn-gold main-btn" bindtap="confirm">就这样，开始</button>
+    <view class="muted privacy-link" bindtap="goPrivacy">开始前请阅读隐私与免责说明</view>
   </view>
   <view class="bottom-space"></view>
 </view>

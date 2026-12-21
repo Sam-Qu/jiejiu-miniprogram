@@ -3,10 +3,10 @@ const store = require('../../utils/store.js');
 Page({
   behaviors: [themeBehavior],
   onShow() { this.syncTheme(); },
-  data: { s: null, liang: 3 },
+  data: { s: null, liang: 2, today: '' },
   onLoad() {
     const d = store.load();
-    this.setData({ s: d.settings, liang: +(d.settings.dailyMl / 50).toFixed(1) });
+    this.setData({ s: d.settings, liang: +(d.settings.dailyMl / 50).toFixed(1), today: store.todayStr() });
   },
   field(e) {
     const k = e.currentTarget.dataset.k; const s = this.data.s;
@@ -32,10 +32,13 @@ Page({
     this.setData({ s });
   },
   pickMode(e) { const s = this.data.s; s.mode = e.currentTarget.dataset.m; this.setData({ s }); },
+  goPrivacy() { wx.navigateTo({ url: '/pages/privacy/privacy' }); },
   confirm() {
+    const err = store.validateSettings(this.data.s);
+    if (err) { wx.showToast({ title: err, icon: 'none' }); return; }
     const d = store.load();
     d.settings = this.data.s; d.setupDone = true;
-    store.save(d);
+    if (!store.save(d)) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.switchTab({ url: '/pages/index/index' });
   }
 });

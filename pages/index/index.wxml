@@ -21,7 +21,7 @@
   </view>
 
   <button wx:if="{{!st.checkedToday}}" class="btn-gold checkin" bindtap="openCheckin">今日打卡</button>
-  <view wx:else class="card done">今天已打卡 ✓ 心情「{{moods[st.todayCheckin.mood]}}」· 渴望 {{st.todayCheckin.craving}}/10{{st.todayCheckin.drank ? ' · 今天喝了，记下了不清零' : ''}}</view>
+  <view wx:else class="card done" bindtap="openCheckin">今天已打卡 ✓ 心情「{{moods[st.todayCheckin.mood]}}」· 渴望 {{st.todayCheckin.craving}}/10{{st.todayCheckin.drank ? ' · 今天喝了，记下了不清零' : ''}} · 点此修改</view>
 
   <view class="stats">
     <view class="stat" bindtap="goRecords"><view class="stat-num">¥{{money}}</view><view class="muted">已省下（约{{perDay}}元/天）</view></view>
@@ -33,6 +33,7 @@
     <view class="card-title">身体正在恢复</view>
     <view>{{stageText}}</view>
     <view class="muted" style="margin-top:12rpx;">清醒 {{st.soberDays}} 天 / 共 {{st.dayNumber}} 天（{{st.soberPct}}%）· 喝酒日 {{st.drankDays}} 天，破戒不清零</view>
+    <view class="muted" style="margin-top:12rpx;">以上为一般科普口径，个体差异很大，不构成医疗建议。出现严重不适请及时就医。</view>
   </view>
   <view class="bottom-space"></view>
 
@@ -44,8 +45,8 @@
         <view wx:for="{{moods}}" wx:key="*this" class="mood {{mood===index?'on':''}}" data-i="{{index}}" bindtap="pickMood">{{item}}</view>
       </view>
       <view class="label">想喝酒的程度：{{craving}} / 10</view>
-      <slider value="{{craving}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="cravingChange"></slider>
-      <view class="row"><text>今天喝酒了吗？</text><switch checked="{{drank}}" color="var(--primary)" bindchange="drankChange"></switch></view>
+      <slider value="{{craving}}" min="0" max="10" step="1" activeColor="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="cravingChange"></slider>
+      <view class="row"><text>今天喝酒了吗？</text><switch checked="{{drank}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="drankChange"></switch></view>
       <view class="muted">喝了也没关系，记下来就好，天数不清零。</view>
       <button class="btn-gold" style="margin-top:28rpx;" bindtap="submitCheckin">保存打卡</button>
     </view>

@@ -6,7 +6,8 @@ App({
     try { sys = wx.getSystemInfoSync().theme; } catch (e) {}
     const hour = new Date().getHours();
     const byTime = (hour >= 7 && hour < 19) ? 'light' : 'dark';
-    this.globalData.theme = saved || byTime || sys || 'light';
+    // 首次未选手动主题时跟随系统；系统主题拿不到再按时段兜底。
+    this.globalData.theme = saved || sys || byTime || 'light';
     this.applyChrome(this.globalData.theme);
     if (wx.cloud) {
       try { wx.cloud.init({ traceUser: true }); } catch (e) { console.warn('cloud init', e); }
