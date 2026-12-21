@@ -63,6 +63,25 @@ function ensureAlbum() {
   return ensureScope('scope.writePhotosAlbum', '保存海报需要写入相册的权限，请在设置中打开。');
 }
 
+function clipboardFailTip(err, fallback) {
+  const msg = ((err && err.errMsg) || '') + ' ' + ((err && err.errno) || '');
+  if (/privacy agreement|not declared|112/.test(msg)) {
+    return '复制失败：请在微信后台隐私指引中声明剪切板';
+  }
+  if (/privacy permission is not authorized|privacy/i.test(msg)) {
+    return '需要同意隐私保护指引后才能复制';
+  }
+  return fallback;
+}
+
+function copyText(text, okTitle, failTitle) {
+  wx.setClipboardData({
+    data: text,
+    success: () => wx.showToast({ title: okTitle, icon: 'none' }),
+    fail: err => wx.showToast({ title: clipboardFailTip(err, failTitle), icon: 'none', duration: 3000 })
+  });
+}
+
 function openPrivacyContract() {
   if (wx.openPrivacyContract) {
     wx.openPrivacyContract({
@@ -73,4 +92,4 @@ function openPrivacyContract() {
   }
 }
 
-module.exports = { requirePrivacy, ensureRecord, ensureAlbum, openPrivacyContract, toast };
+module.exports = { requirePrivacy, ensureRecord, ensureAlbum, openPrivacyContract, copyText, toast };

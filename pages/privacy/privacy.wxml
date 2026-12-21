@@ -10,7 +10,7 @@
   <view class="card">
     <view class="card-title">需要的权限</view>
     <view class="p">相册（仅写入）：仅在你保存成就海报时使用。</view>
-    <view class="p">剪切板：仅在你导出数据时，把备份内容写入剪切板。</view>
+    <view class="p">剪切板：在你导出数据时写入备份内容；在 SOS 页点一句拒酒话时，把该句写入剪切板。</view>
     <view class="p">你可以拒绝授权，拒绝后仍可使用打卡、记录和 SOS。</view>
   </view>
   <view class="card">

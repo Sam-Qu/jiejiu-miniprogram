@@ -24,6 +24,14 @@ assert.ok(home.indexOf('以上为一般科普口径') < 0);
 assert.ok(fs.readFileSync(path.join(root, 'pages/achieve/achieve.wxml'), 'utf8').indexOf('不构成医疗建议') >= 0);
 assert.ok(fs.readFileSync(path.join(root, 'custom-tab-bar/index.wxml'), 'utf8').indexOf('sos-btn') < 0);
 
+const sosJs = fs.readFileSync(path.join(root, 'pages/sos/sos.js'), 'utf8');
+const settingsJs = fs.readFileSync(path.join(root, 'pages/settings/settings.js'), 'utf8');
+assert.ok(sosJs.indexOf('privacy.copyText') >= 0);
+assert.ok(sosJs.indexOf('requirePrivacy().then') < 0);
+assert.ok(settingsJs.indexOf('privacy.copyText') >= 0);
+assert.ok(settingsJs.indexOf('requirePrivacy().then') < 0);
+assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('拒酒话') >= 0);
+
 ['pages/index/index.wxml', 'pages/records/records.wxml', 'pages/sos/sos.wxml',
   'pages/achieve/achieve.wxml', 'pages/settings/settings.wxml', 'pages/setup/setup.wxml',
   'pages/privacy/privacy.wxml', 'custom-tab-bar/index.wxml', 'custom-tab-bar/index.js'
