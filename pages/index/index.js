@@ -1,5 +1,6 @@
 const themeBehavior = require('../../utils/theme.js');
 const store = require('../../utils/store.js');
+const copy = require('../../utils/copy.js');
 Page({
   noop() {},
   behaviors: [themeBehavior],
@@ -7,7 +8,8 @@ Page({
     st: { dayNumber: 1, soberDays: 1, soberPct: 100, drankDays: 0, checkedToday: false, todayCheckin: null, nextMilestone: 1 },
     clock: '0天 00:00:00', ringDeg: 0, showCheckin: false, mood: 3, craving: 0, drank: false,
     moods: ['很差', '低落', '一般', '不错', '很好'],
-    money: '0', pure: '0', bottles: '0.0', perDay: '0', daysLeft: '', stageText: ''
+    money: '0', pure: '0', bottles: '0.0', perDay: '0', daysLeft: '', stageText: '',
+    dailyQuote: ''
   },
   onShow() {
     this.syncTheme();
@@ -29,7 +31,8 @@ Page({
       money: st.moneySaved.toFixed(0), pure: st.pureSaved.toFixed(0),
       bottles: st.bottlesSaved.toFixed(1), perDay: st.savedPerDay.toFixed(0),
       daysLeft: st.nextMilestone ? (st.nextMilestone - st.frac).toFixed(1) : '',
-      stageText: st.stage ? st.stage.title + '：' + st.stage.text : (st.nextStage ? '正在走向' + st.nextStage.title + '——' + st.nextStage.text : '')
+      stageText: st.stage ? st.stage.title + '：' + st.stage.text : (st.nextStage ? '正在走向' + st.nextStage.title + '——' + st.nextStage.text : ''),
+      dailyQuote: copy.quoteForDate(store.todayStr())
     });
   },
   openCheckin() {

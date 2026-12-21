@@ -20,6 +20,11 @@
   </view>
   </view>
 
+  <view class="card quote-card">
+    <view class="card-title">每日一句</view>
+    <view class="quote-text">{{dailyQuote}}</view>
+  </view>
+
   <button wx:if="{{!st.checkedToday}}" class="btn-gold checkin" bindtap="openCheckin">今日打卡</button>
   <view wx:else class="card done" bindtap="openCheckin">今天已打卡 ✓ 心情「{{moods[st.todayCheckin.mood]}}」· 渴望 {{st.todayCheckin.craving}}/10{{st.todayCheckin.drank ? ' · 今天喝了，记下了不清零' : ''}} · 点此修改</view>
 

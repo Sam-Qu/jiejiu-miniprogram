@@ -9,5 +9,11 @@
 .reason-card, .card { text-align: left; }
 .reason { font-size: 34rpx; line-height: 1.6; }
 .action { font-size: 30rpx; padding: 10rpx 0; }
+.tip { margin-bottom: 16rpx; line-height: 1.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 14rpx; margin-bottom: 20rpx; }
+.chip { padding: 14rpx 26rpx; border-radius: 999rpx; background: var(--card-alt); color: var(--text-sub); font-size: 28rpx; border: 3rpx solid transparent; }
+.chip.on { background: var(--primary); color: #fff; font-weight: 700; border: 3rpx solid var(--gold); }
+.cope-line { font-size: 32rpx; line-height: 1.65; margin-bottom: 8rpx; }
+.refusal { font-size: 30rpx; line-height: 1.55; padding: 18rpx 0; border-bottom: 2rpx solid var(--track); }
 .row { display: flex; justify-content: space-between; align-items: center; margin-top: 20rpx; font-size: 30rpx; }
 .bottom-space { height: 40rpx; }

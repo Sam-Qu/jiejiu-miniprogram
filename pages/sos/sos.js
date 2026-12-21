@@ -1,5 +1,7 @@
 const themeBehavior = require('../../utils/theme.js');
 const store = require('../../utils/store.js');
+const copy = require('../../utils/copy.js');
+const privacy = require('../../utils/privacy.js');
 // 呼吸节奏 4-4-6：吸气4秒，屏息4秒，呼气6秒
 const PHASES = [
   { name: '吸气', secs: 4, scale: 1.35 },
@@ -10,7 +12,9 @@ Page({
   behaviors: [themeBehavior],
   data: { running: false, phase: '准备好了\n就开始', scale: 1, transSecs: 0, remain: 600, remainText: '10:00',
     reason: '', dayNumber: 1, done: false, intensity: 5, drank: false,
-    actions: ['喝一大杯水', '下楼走十分钟', '吃点东西垫肚子', '刷牙或嚼口香糖', '给朋友打个电话', '洗个热水澡'] },
+    actions: ['喝一大杯水', '下楼走十分钟', '吃点东西垫肚子', '刷牙或嚼口香糖', '给朋友打个电话', '洗个热水澡'],
+    cards: copy.COPING_CARDS, cardId: copy.COPING_CARDS[0].id, card: copy.COPING_CARDS[0],
+    refusals: copy.REFUSAL_LINES },
   onShow() {
     this.syncTheme();
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().setData({ selected: 2 });
@@ -59,6 +63,22 @@ Page({
     this.setData({ running: false, done: true, phase: '这一波过去了', scale: 1, transSecs: 1, remain: 0, remainText: '0:00' });
   },
   stopEarly() { this.finish(); },
+  pickCard(e) {
+    const id = e.currentTarget.dataset.id;
+    this.setData({ cardId: id, card: copy.cardById(id) });
+  },
+  copyRefusal(e) {
+    const text = e.currentTarget.dataset.t;
+    if (!text) return;
+    privacy.requirePrivacy().then(ok => {
+      if (!ok) return;
+      wx.setClipboardData({
+        data: text,
+        success: () => wx.showToast({ title: '已复制，可以直接说或发出去', icon: 'none' }),
+        fail: () => wx.showToast({ title: '复制失败，直接照着说也可以', icon: 'none' })
+      });
+    });
+  },
   intensityChange(e) { this.setData({ intensity: e.detail.value }); },
   drankChange(e) { this.setData({ drank: e.detail.value }); },
   saveRecord() {
