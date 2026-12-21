@@ -6,7 +6,6 @@
     "pages/records/records",
     "pages/sos/sos",
     "pages/achieve/achieve",
-    "pages/ai/ai",
     "pages/settings/settings",
     "pages/setup/setup",
     "pages/privacy/privacy"
@@ -33,10 +32,6 @@
       {
         "pagePath": "pages/achieve/achieve",
         "text": "成就"
-      },
-      {
-        "pagePath": "pages/ai/ai",
-        "text": "AI伙伴"
       }
     ],
     "selectedColor": "#2F9E86"
@@ -49,9 +44,6 @@
   },
   "lazyCodeLoading": "requiredComponents",
   "permission": {
-    "scope.record": {
-      "desc": "用于按住说话，把语音转成文字后与 AI 伙伴交流"
-    },
     "scope.writePhotosAlbum": {
       "desc": "用于把戒酒成就海报保存到相册"
     }

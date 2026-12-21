@@ -56,7 +56,7 @@ function ensureScope(scope, deniedTip) {
 }
 
 function ensureRecord() {
-  return ensureScope('scope.record', '语音聊天需要麦克风。可在设置中打开，或改用打字。');
+  return ensureScope('scope.record', '当前体验版不使用麦克风。');
 }
 
 function ensureAlbum() {

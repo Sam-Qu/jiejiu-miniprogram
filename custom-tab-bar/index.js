@@ -6,8 +6,7 @@ Component({
       { pagePath: '/pages/index/index', text: '首页', icon: '⌂' },
       { pagePath: '/pages/records/records', text: '记录', icon: '▦' },
       { pagePath: '/pages/sos/sos', text: '想喝了', icon: 'SOS' },
-      { pagePath: '/pages/achieve/achieve', text: '成就', icon: '★' },
-      { pagePath: '/pages/ai/ai', text: 'AI伙伴', icon: '✦' }
+      { pagePath: '/pages/achieve/achieve', text: '成就', icon: '★' }
     ]
   },
   lifetimes: {
