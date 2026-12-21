@@ -33,6 +33,7 @@
     <view class="stat" bindtap="goRecords"><view class="stat-num">{{pure}}g</view><view class="muted">少摄入纯酒精</view></view>
     <view class="stat" bindtap="goRecords"><view class="stat-num">{{bottles}}瓶</view><view class="muted">少喝的酒</view></view>
   </view>
+  <view wx:if="{{st.mode==='taper'}}" class="muted taper-note">先减量按「平时酒量 − 减量目标」估算少喝、省钱和纯酒精。</view>
 
   <view class="card">
     <view class="card-title">身体正在恢复</view>

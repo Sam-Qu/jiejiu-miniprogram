@@ -30,11 +30,12 @@
   <view class="card">
     <view class="card-title">渴望记录</view>
     <button class="btn-gold" bindtap="openAdd">记一次想喝</button>
-      <view wx:for="{{cravings}}" wx:key="id" class="craving-row">
-      <view>
+    <view wx:for="{{cravings}}" wx:key="id" class="craving-row">
+      <view class="craving-main">
         <view>{{item.scene}} · 强度 {{item.intensity}}/10{{item.drank ? ' · 喝了' : ' · 没喝，扛过去了'}}</view>
         <view class="muted">{{item.timeText}}</view>
       </view>
+      <text class="del" data-key="{{item.key}}" catchtap="deleteCraving">删除</text>
     </view>
     <view wx:if="{{!cravings.length}}" class="muted" style="margin-top:16rpx;">暂无记录</view>
   </view>

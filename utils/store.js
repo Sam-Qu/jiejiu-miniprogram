@@ -128,8 +128,31 @@ function validateSettings(s) {
   if (s.mode === 'taper') {
     const t = parseFloat(s.taperTargetMl);
     if (!isFinite(t) || t < 0 || t > 5000) return '请填写合理的减量目标';
+    if (t > dailyMl) return '减量目标不能高于平时一天的酒量';
   }
   return '';
+}
+
+// 全戒：按原来的每日酒量全额估算少喝量。
+// 先减量：少喝量 = 平时一天酒量 - 减量目标；目标缺失时沿用默认 50ml。
+function reducedMlPerDay(s) {
+  const daily = s && isFinite(s.dailyMl) ? s.dailyMl : 0;
+  if (!s || s.mode !== 'taper') return Math.max(0, daily);
+  const target = isFinite(s.taperTargetMl) ? s.taperTargetMl : 50;
+  return Math.max(0, daily - target);
+}
+
+function cravingKey(c) {
+  if (!c) return '';
+  return [c.ts, c.date, c.hour, c.intensity, c.scene, c.drank ? 1 : 0].join('|');
+}
+
+function removeCraving(d, key) {
+  if (!d || !Array.isArray(d.cravings) || !key) return false;
+  const idx = d.cravings.findIndex(c => cravingKey(c) === key);
+  if (idx < 0) return false;
+  d.cravings.splice(idx, 1);
+  return true;
 }
 
 // 里程碑（天）
@@ -160,14 +183,15 @@ function stats(d, now) {
   const mins = Math.floor((elapsedMs % 3600000) / 60000);
   const secs = Math.floor((elapsedMs % 60000) / 1000);
 
-  // 每日折算
+  // 每日折算：全戒按 dailyMl；先减量按 dailyMl - taperTargetMl
+  const reducedMl = reducedMlPerDay(s);
   const pricePerMl = s.bottleMl > 0 ? s.bottlePrice / s.bottleMl : 0;
-  const savedPerDay = s.dailyMl * pricePerMl;                 // 元/天
-  const purePerDay = s.dailyMl * (s.degree / 100) * 0.789;    // 纯酒精 克/天
+  const savedPerDay = reducedMl * pricePerMl;                 // 元/天
+  const purePerDay = reducedMl * (s.degree / 100) * 0.789;    // 纯酒精 克/天
   const frac = elapsedMs / 86400000;
   const moneySaved = savedPerDay * frac;
   const pureSaved = purePerDay * frac;
-  const bottlesSaved = s.bottleMl > 0 ? (s.dailyMl * frac) / s.bottleMl : 0;
+  const bottlesSaved = s.bottleMl > 0 ? (reducedMl * frac) / s.bottleMl : 0;
 
   // 下一里程碑与进度环
   let next = null, prev = 0;
@@ -193,12 +217,15 @@ function stats(d, now) {
     nextMilestone: next, prevMilestone: prev, ringPct,
     drankDays, soberDays, soberPct, stage, nextStage,
     checkedToday: !!(d.checkins && d.checkins[todayStr()]),
-    todayCheckin: (d.checkins && d.checkins[todayStr()]) || null
+    todayCheckin: (d.checkins && d.checkins[todayStr()]) || null,
+    reducedMlPerDay: reducedMl,
+    mode: s.mode
   };
 }
 
 module.exports = {
   KEY, DEFAULT_SETTINGS, MILESTONES, RECOVERY,
   load, save, pad, dateStr, todayStr, parseDate, stats,
-  defaultSettings, validateSettings, isDateStr
+  defaultSettings, validateSettings, isDateStr,
+  reducedMlPerDay, cravingKey, removeCraving
 };

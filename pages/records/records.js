@@ -28,7 +28,8 @@ Page({
       cells.push({ day, ds, cls, craving: c ? c.craving : null });
     }
     const cravings = d.cravings.slice().sort((a, b) => b.ts - a.ts).slice(0, 50).map((c, i) => Object.assign({}, c, {
-      id: c.ts + '-' + i,
+      id: store.cravingKey(c) + '-' + i,
+      key: store.cravingKey(c),
       timeText: c.date + ' ' + store.pad(c.hour) + ':' + store.pad(new Date(c.ts).getMinutes())
     }));
     const hourCount = new Array(24).fill(0);
@@ -61,5 +62,29 @@ Page({
     if (!store.save(d)) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     this.setData({ showAdd: false }); this.refresh();
     wx.showToast({ title: '记下了', icon: 'none' });
+  },
+  deleteCraving(e) {
+    const key = e.currentTarget.dataset.key;
+    if (!key) return;
+    wx.showModal({
+      title: '删除这条渴望记录？',
+      content: '删除后不能恢复。列表、时段分析和清醒统计会马上更新。',
+      confirmText: '删除',
+      success: res => {
+        if (!res.confirm) return;
+        const d = store.load();
+        if (!store.removeCraving(d, key)) {
+          wx.showToast({ title: '这条记录已经不在了', icon: 'none' });
+          this.refresh();
+          return;
+        }
+        if (!store.save(d)) {
+          wx.showToast({ title: '删除失败，请检查存储空间', icon: 'none' });
+          return;
+        }
+        this.refresh();
+        wx.showToast({ title: '已删除', icon: 'none' });
+      }
+    });
   }
 });

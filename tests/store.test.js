@@ -61,4 +61,40 @@ const futureSafe = store.stats({
 assert.ok(futureSafe.dayNumber >= 1);
 assert.ok(isFinite(futureSafe.moneySaved));
 
+const quitSettings = Object.assign(store.defaultSettings(), {
+  startDate: start, dailyMl: 100, degree: 50, bottleMl: 500, bottlePrice: 50, mode: 'quit', taperTargetMl: 50
+});
+const taperSettings = Object.assign({}, quitSettings, { mode: 'taper', taperTargetMl: 40 });
+const quitStats = store.stats({ settings: quitSettings, checkins: {}, cravings: [] }, now);
+const taperStats = store.stats({ settings: taperSettings, checkins: {}, cravings: [] }, now);
+assert.strictEqual(store.reducedMlPerDay(quitSettings), 100);
+assert.strictEqual(store.reducedMlPerDay(taperSettings), 60);
+assert.ok(Math.abs(quitStats.bottlesSaved - taperStats.bottlesSaved * (100 / 60)) < 1e-9);
+assert.ok(taperStats.moneySaved < quitStats.moneySaved);
+assert.ok(taperStats.pureSaved < quitStats.pureSaved);
+assert.strictEqual(store.reducedMlPerDay(Object.assign({}, taperSettings, { taperTargetMl: 100 })), 0);
+assert.strictEqual(store.reducedMlPerDay(Object.assign({}, taperSettings, { taperTargetMl: 140 })), 0);
+assert.strictEqual(
+  store.validateSettings(Object.assign({}, taperSettings, { startDate: store.todayStr(), taperTargetMl: 140 })),
+  '减量目标不能高于平时一天的酒量'
+);
+
+const cravingData = {
+  settings: quitSettings,
+  checkins: {},
+  cravings: [
+    { ts: 1000, date: '2026-12-20', hour: 21, intensity: 6, scene: '应酬', drank: true },
+    { ts: 2000, date: '2026-12-21', hour: 22, intensity: 4, scene: '睡前', drank: false }
+  ]
+};
+const beforeDelete = store.stats(cravingData, now);
+assert.strictEqual(beforeDelete.drankDays, 1);
+assert.strictEqual(store.removeCraving(cravingData, store.cravingKey(cravingData.cravings[0])), true);
+assert.strictEqual(cravingData.cravings.length, 1);
+assert.strictEqual(cravingData.cravings[0].scene, '睡前');
+const afterDelete = store.stats(cravingData, now);
+assert.strictEqual(afterDelete.drankDays, 0);
+assert.strictEqual(afterDelete.soberDays, beforeDelete.soberDays + 1);
+assert.strictEqual(store.removeCraving(cravingData, 'missing'), false);
+
 console.log('store tests passed');

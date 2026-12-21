@@ -10,6 +10,10 @@
       <view class="mode {{s.mode==='quit'?'on':''}}" data-m="quit" bindtap="pickMode">全戒</view>
       <view class="mode {{s.mode==='taper'?'on':''}}" data-m="taper" bindtap="pickMode">先减量</view>
     </view>
+    <view wx:if="{{s.mode==='taper'}}">
+      <view class="label">减量目标（ml/天）</view>
+      <input type="digit" value="{{s.taperTargetMl}}" data-k="taperTargetMl" bindinput="numField"></input>
+    </view>
     <view class="label">平时一天喝几两？（1两=50ml）</view>
     <input type="digit" value="{{liang}}" bindinput="liangField"></input>
     <view class="label">常喝的酒（点一个，或下面自己填）</view>
