@@ -14,6 +14,7 @@ assert.ok(app.permission['scope.writePhotosAlbum']);
 assert.ok(tab.indexOf('pages/ai') < 0);
 assert.ok(tab.indexOf('AI伙伴') < 0);
 assert.ok(tab.indexOf("text: 'SOS'") >= 0);
+assert.ok(tab.indexOf("icon: 'SOS'") < 0);
 assert.ok(tab.indexOf('想喝了') < 0);
 
 const home = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');

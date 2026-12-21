@@ -5,7 +5,7 @@ Component({
     list: [
       { pagePath: '/pages/index/index', text: '首页', icon: '⌂' },
       { pagePath: '/pages/records/records', text: '记录', icon: '▦' },
-      { pagePath: '/pages/sos/sos', text: 'SOS', icon: 'SOS' },
+      { pagePath: '/pages/sos/sos', text: 'SOS', icon: '✚' },
       { pagePath: '/pages/achieve/achieve', text: '成就', icon: '★' }
     ]
   },
