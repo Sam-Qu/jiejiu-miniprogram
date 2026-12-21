@@ -1,0 +1,33 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <image class="logo" src="{{theme === 'dark' ? '/images/logo-dark.png' : '/images/logo-light.png'}}" mode="aspectFit"></image>
+  <view class="title">从今天开始</view>
+  <view class="muted sub">确认一下你的情况，之后随时能在设置里改。数据只存在你的手机里。</view>
+  <view class="card">
+    <view class="label">戒酒起始日</view>
+    <picker mode="date" value="{{s.startDate}}" bindchange="dateChange"><view class="picker-val">{{s.startDate}}</view></picker>
+    <view class="label">目标</view>
+    <view class="modes">
+      <view class="mode {{s.mode==='quit'?'on':''}}" data-m="quit" bindtap="pickMode">全戒</view>
+      <view class="mode {{s.mode==='taper'?'on':''}}" data-m="taper" bindtap="pickMode">先减量</view>
+    </view>
+    <view class="label">平时一天喝几两？（1两=50ml）</view>
+    <input type="digit" value="{{liang}}" bindinput="liangField"></input>
+    <view class="label">常喝的酒（点一个，或下面自己填）</view>
+    <view class="modes presets">
+      <view class="mode" data-i="0" bindtap="pickWine">白酒</view>
+      <view class="mode" data-i="1" bindtap="pickWine">啤酒</view>
+      <view class="mode" data-i="2" bindtap="pickWine">红酒</view>
+      <view class="mode" data-i="3" bindtap="pickWine">洋酒</view>
+    </view>
+    <input value="{{s.wineName}}" data-k="wineName" bindinput="field" placeholder="比如：二锅头、青岛啤酒"></input>
+    <view class="grid2">
+      <view><view class="label">度数</view><input type="digit" value="{{s.degree}}" data-k="degree" bindinput="numField"></input></view>
+      <view><view class="label">一瓶多少 ml</view><input type="digit" value="{{s.bottleMl}}" data-k="bottleMl" bindinput="numField"></input></view>
+      <view><view class="label">一瓶多少钱（元）</view><input type="digit" value="{{s.bottlePrice}}" data-k="bottlePrice" bindinput="numField" placeholder="自己填"></input></view>
+    </view>
+    <view class="label">你为什么戒酒？（想喝的时候会提醒你）</view>
+    <textarea value="{{s.reason}}" data-k="reason" bindinput="field" auto-height></textarea>
+    <button class="btn-gold main-btn" bindtap="confirm">就这样，开始</button>
+  </view>
+  <view class="bottom-space"></view>
+</view>

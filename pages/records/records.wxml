@@ -1,0 +1,61 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <view class="card">
+    <view class="cal-head">
+      <text class="arrow" bindtap="prevMonth">‹</text>
+      <text class="cal-title">{{year}} 年 {{month}} 月</text>
+      <text class="arrow" bindtap="nextMonth">›</text>
+    </view>
+    <view class="week"><text>日</text><text>一</text><text>二</text><text>三</text><text>四</text><text>五</text><text>六</text></view>
+    <view class="grid">
+      <view wx:for="{{cells}}" wx:key="index" class="cell {{item.cls}}">
+        <text wx:if="{{!item.empty}}">{{item.day}}</text>
+      </view>
+    </view>
+    <view class="muted legend"><text class="dot ok"></text>没喝 <text class="dot drank"></text>喝了（不清零）</view>
+    <view class="muted">清醒 {{soberDays}} 天 / 共 {{dayNumber}} 天 · 清醒占比 {{soberPct}}% · 喝酒日 {{drankDays}} 天</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">渴望时段分析</view>
+    <view wx:if="{{peakHour>=0}}" class="muted">最容易想喝的是 {{peakHour}} 点前后，提前给这个时段安排点别的事。</view>
+    <view wx:else class="muted">还没有渴望记录。想喝的时候记一笔，慢慢能看出规律。</view>
+    <view class="hours">
+      <view wx:for="{{hours}}" wx:key="h" class="hour-col">
+        <view class="hour-bar" style="height: {{item.pct}}%;"></view>
+        <view class="hour-label">{{item.h % 6 === 0 ? item.h : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">渴望记录</view>
+    <button class="btn-gold" bindtap="openAdd">记一次想喝</button>
+    <view wx:for="{{cravings}}" wx:key="ts" class="craving-row">
+      <view>
+        <view>{{item.scene}} · 强度 {{item.intensity}}/10{{item.drank ? ' · 喝了' : ' · 没喝，扛过去了'}}</view>
+        <view class="muted">{{item.timeText}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!cravings.length}}" class="muted" style="margin-top:16rpx;">暂无记录</view>
+  </view>
+  <view class="bottom-space"></view>
+
+  <view wx:if="{{showAdd}}" class="mask" bindtap="closeAdd">
+    <view class="sheet" catchtap="noop">
+      <view class="card-title">记一次想喝</view>
+      <view class="row"><text>什么时间？</text><view style="display:flex;gap:12rpx;"><picker mode="date" value="{{date}}" end="{{maxDate}}" bindchange="dateChange"><view class="chip on">{{date}}</view></picker><picker mode="time" value="{{time}}" bindchange="timeChange"><view class="chip on">{{time}}</view></picker></view></view>
+      <view class="label">强度：{{intensity}} / 10</view>
+      <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="intensityChange"></slider>
+      <view class="label">什么场景？</view>
+      <view class="chips">
+        <view wx:for="{{scenes}}" wx:key="*this" class="chip {{scene===item?'on':''}}" data-s="{{item}}" bindtap="pickScene">{{item}}</view>
+      </view>
+      <view class="label">最后喝了吗？</view>
+      <view class="chips">
+        <view class="chip big {{!drank?'on':''}}" data-v="0" bindtap="pickDrank">没喝，扛过去了</view>
+        <view class="chip big {{drank?'on warn-on':''}}" data-v="1" bindtap="pickDrank">喝了</view>
+      </view>
+      <button class="btn-gold" style="margin-top:24rpx;" bindtap="submitAdd">保存</button>
+    </view>
+  </view>
+</view>

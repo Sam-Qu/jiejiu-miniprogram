@@ -1,0 +1,18 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <scroll-view class="chat" scroll-y scroll-top="{{scrollTop}}">
+    <view wx:for="{{messages}}" wx:key="index" class="msg-row {{item.role}}">
+      <view class="bubble {{item.role}}">{{item.text}}</view>
+    </view>
+    <view wx:if="{{sending}}" class="msg-row assistant"><view class="bubble assistant">正在想…</view></view>
+    <view class="chat-space"></view>
+  </scroll-view>
+  <view class="quick-bar">
+    <view wx:for="{{quick}}" wx:key="*this" class="quick" data-q="{{item}}" bindtap="sendQuick">{{item}}</view>
+  </view>
+  <view class="input-bar">
+    <input class="input" value="{{input}}" placeholder="打字也可以…" bindinput="onInput" confirm-type="send" bindconfirm="sendTap"></input>
+    <button wx:if="{{input}}" class="btn-gold send" loading="{{sending}}" bindtap="sendTap">发送</button>
+  </view>
+  <button class="voice-btn {{recording ? 'recording' : ''}}" bindtouchstart="voiceStart" bindtouchend="voiceEnd" bindtouchcancel="voiceEnd">{{recording ? '松开结束，自动发送' : '🎙 按住说话'}}</button>
+  <view class="muted note">AI 陪伴不能替代医生。出现严重戒断症状请及时就医。</view>
+</view>

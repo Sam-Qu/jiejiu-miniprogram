@@ -1,0 +1,32 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <view class="title">想喝了？先陪它待十分钟</view>
+  <view class="muted sub">渴望像浪头，涨上来，也会退下去。你已经坚持到第 {{dayNumber}} 天。</view>
+
+  <view class="breath-wrap">
+    <view class="breath" style="transform: scale({{scale}}); transition: transform {{transSecs}}s ease-in-out;"></view>
+    <view class="phase">{{phase}}</view>
+  </view>
+  <view class="count">{{remainText}}</view>
+
+  <button wx:if="{{!running && !done}}" class="btn-gold main-btn" bindtap="start">开始呼吸 · 10 分钟</button>
+  <button wx:if="{{running}}" class="btn-ghost main-btn" bindtap="stopEarly">我好些了，结束</button>
+
+  <view class="card reason-card">
+    <view class="card-title">你为什么戒酒</view>
+    <view class="reason">{{reason}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">现在可以做的事</view>
+    <view wx:for="{{actions}}" wx:key="*this" class="action">· {{item}}</view>
+  </view>
+
+  <view wx:if="{{done}}" class="card">
+    <view class="card-title">记录这次渴望</view>
+    <view class="label">刚才的强度：{{intensity}} / 10</view>
+    <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="intensityChange"></slider>
+    <view class="row"><text>最后喝了吗？</text><switch checked="{{drank}}" color="var(--primary)" bindchange="drankChange"></switch></view>
+    <button class="btn-gold" style="margin-top:24rpx;" bindtap="saveRecord">保存记录</button>
+  </view>
+  <view class="bottom-space"></view>
+</view>

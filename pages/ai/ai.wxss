@@ -1,0 +1,16 @@
+.page { background: var(--bg); display: flex; flex-direction: column; height: 100vh; padding-bottom: 170rpx; box-sizing: border-box; }
+.chat { background: var(--bg); flex: 1; min-height: 0; padding: 24rpx; box-sizing: border-box; }
+.msg-row { display: flex; margin-bottom: 20rpx; }
+.msg-row.user { justify-content: flex-end; }
+.bubble { max-width: 78%; padding: 20rpx 24rpx; border-radius: 24rpx; font-size: 30rpx; line-height: 1.55; white-space: pre-wrap; word-break: break-all; }
+.bubble.assistant { background: var(--card); border-bottom-left-radius: 8rpx; }
+.bubble.user { background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 8rpx; }
+.chat-space { height: 20rpx; }
+.quick-bar { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 12rpx 24rpx; }
+.quick { padding: 12rpx 22rpx; border-radius: 999rpx; border: 2rpx solid var(--line); color: var(--text-sub); font-size: 26rpx; }
+.input-bar { display: flex; gap: 16rpx; padding: 12rpx 24rpx; align-items: center; }
+.input { flex: 1; }
+.send { width: 160rpx; height: 84rpx; line-height: 84rpx; font-size: 30rpx; }
+.note { text-align: center; padding: 8rpx 24rpx; font-size: 22rpx; }
+.voice-btn { margin: 8rpx 24rpx 4rpx; height: 104rpx; line-height: 104rpx; font-size: 34rpx; font-weight: 600; color: #fff; background: var(--primary); border-radius: 999rpx; box-shadow: 0 8rpx 24rpx rgba(47,158,134,.35); }
+.voice-btn.recording { background: var(--warn); }

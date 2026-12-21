@@ -1,0 +1,29 @@
+.page { padding-bottom: 160rpx; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; }
+.cal-title { font-size: 32rpx; font-weight: 600; }
+.arrow { font-size: 48rpx; color: var(--primary); padding: 0 24rpx; }
+.week { display: flex; margin-top: 16rpx; color: var(--text-sub); font-size: 24rpx; }
+.week text { flex: 1; text-align: center; }
+.grid { display: flex; flex-wrap: wrap; margin-top: 8rpx; }
+.cell { width: 14.28%; height: 84rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; border-radius: 16rpx; }
+.cell.ok { background: rgba(79,195,168,.28); color: var(--gold); font-weight: 700; }
+.cell.drank { background: rgba(159,196,193,.25); color: var(--text-sub); }
+.cell.today { border: 3rpx solid var(--primary); }
+.legend { margin: 16rpx 0 8rpx; }
+.dot { display: inline-block; width: 20rpx; height: 20rpx; border-radius: 6rpx; margin: 0 8rpx 0 20rpx; vertical-align: middle; }
+.dot.ok { background: rgba(79,195,168,.6); } .dot.drank { background: rgba(159,196,193,.5); }
+.hours { display: flex; align-items: flex-end; height: 220rpx; margin-top: 24rpx; gap: 4rpx; }
+.hour-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.hour-bar { width: 100%; min-height: 4rpx; background: linear-gradient(180deg, var(--primary), var(--primary)); border-radius: 6rpx 6rpx 0 0; }
+.hour-label { font-size: 20rpx; color: var(--text-sub); height: 28rpx; }
+.craving-row { padding: 18rpx 0; border-bottom: 2rpx solid var(--track); font-size: 29rpx; }
+.bottom-space { height: 40rpx; }
+.mask { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 200; display: flex; align-items: flex-end; }
+.sheet { background: var(--card); width: 100%; border-radius: 32rpx 32rpx 0 0; padding: 36rpx 32rpx calc(190rpx + env(safe-area-inset-bottom)); max-height: 82vh; overflow-y: auto; box-sizing: border-box; }
+.chips { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.chip { padding: 14rpx 26rpx; border-radius: 999rpx; background: var(--card-alt); color: var(--text-sub); font-size: 28rpx; }
+.chip.on { background: var(--primary); color: #fff; font-weight: 700; border: 3rpx solid var(--gold); }
+.chip { border: 3rpx solid transparent; }
+.chip.big { padding: 20rpx 36rpx; font-size: 30rpx; }
+.chip.warn-on { background: var(--warn); }
+.row { display: flex; justify-content: space-between; align-items: center; margin-top: 28rpx; font-size: 30rpx; }

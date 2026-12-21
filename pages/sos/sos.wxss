@@ -1,0 +1,13 @@
+.page { padding-bottom: 160rpx; text-align: center; }
+.title { font-size: 40rpx; font-weight: 700; padding: 36rpx 24rpx 8rpx; }
+.sub { padding: 0 48rpx; }
+.breath-wrap { position: relative; height: 480rpx; display: flex; align-items: center; justify-content: center; margin-top: 20rpx; }
+.breath { width: 300rpx; height: 300rpx; border-radius: 50%; background: radial-gradient(circle, rgba(79,195,168,.85), rgba(47,158,134,.25) 70%); }
+.phase { position: absolute; white-space: pre-line; text-align: center; font-size: 40rpx; font-weight: 700; color: var(--bg); }
+.count { font-size: 56rpx; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.main-btn { margin: 28rpx 48rpx; height: 96rpx; line-height: 96rpx; font-size: 32rpx; }
+.reason-card, .card { text-align: left; }
+.reason { font-size: 34rpx; line-height: 1.6; }
+.action { font-size: 30rpx; padding: 10rpx 0; }
+.row { display: flex; justify-content: space-between; align-items: center; margin-top: 20rpx; font-size: 30rpx; }
+.bottom-space { height: 40rpx; }

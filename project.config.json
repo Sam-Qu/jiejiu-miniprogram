@@ -1,0 +1,45 @@
+{
+  "appid": "wx580d4ab62a40aa37",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "compileType": "miniprogram",
+  "condition": {},
+  "description": "戒酒日记微信小程序",
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  },
+  "libVersion": "3.4.0",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "projectname": "jiejiu-xinlu",
+  "setting": {
+    "babelSetting": {
+      "disablePlugins": [],
+      "ignore": [],
+      "outputPath": ""
+    },
+    "bundle": false,
+    "compileWorklet": false,
+    "condition": false,
+    "disableSWC": true,
+    "disableUseStrict": false,
+    "enhance": true,
+    "es6": true,
+    "localPlugins": false,
+    "minified": true,
+    "minifyWXML": true,
+    "minifyWXSS": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "postcss": true,
+    "swc": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "urlCheck": true,
+    "useCompilerPlugins": false,
+    "userConfirmedBundleSwitch": false
+  },
+  "simulatorPluginLibVersion": {}
+}

@@ -1,0 +1,14 @@
+.page { padding-bottom: 160rpx; }
+.badges { display: flex; flex-wrap: wrap; }
+.badge { width: 33.33%; text-align: center; padding: 20rpx 0; color: var(--text-sub); }
+.badge.got { color: var(--primary); }
+.badge-star { font-size: 64rpx; line-height: 1.1; }
+.badge-label { font-size: 28rpx; margin-top: 6rpx; }
+.step { display: flex; padding: 16rpx 0; border-bottom: 2rpx solid var(--track); opacity: .55; }
+.step.reached { opacity: 1; }
+.step-dot { width: 48rpx; height: 48rpx; border-radius: 50%; background: var(--track); color: var(--primary); text-align: center; line-height: 48rpx; font-weight: 700; margin-right: 20rpx; flex-shrink: 0; }
+.step-title { font-size: 31rpx; font-weight: 600; margin-bottom: 6rpx; }
+.disclaimer { margin-top: 20rpx; line-height: 1.6; }
+.poster-canvas { width: 600rpx; height: 800rpx; position: absolute; left: -9999rpx; top: 0; }
+.poster-img { width: 100%; border-radius: 16rpx; margin-bottom: 20rpx; }
+.bottom-space { height: 40rpx; }

@@ -1,0 +1,37 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <view class="card">
+    <view class="theme-row"><text>深色模式「静夜」</text><switch checked="{{theme === 'dark'}}" color="#2F9E86" bindchange="onThemeChange" /></view>
+  </view>
+  <view class="card">
+    <view class="label">戒酒起始日</view>
+    <picker mode="date" value="{{s.startDate}}" bindchange="dateChange"><view class="picker-val">{{s.startDate}}</view></picker>
+    <view class="label">目标</view>
+    <view class="modes">
+      <view class="mode {{s.mode==='quit'?'on':''}}" data-m="quit" bindtap="pickMode">全戒</view>
+      <view class="mode {{s.mode==='taper'?'on':''}}" data-m="taper" bindtap="pickMode">先减量</view>
+    </view>
+    <view wx:if="{{s.mode==='taper'}}">
+      <view class="label">减量目标（ml/天）</view>
+      <input type="digit" value="{{s.taperTargetMl}}" data-k="taperTargetMl" bindinput="numField"></input>
+    </view>
+    <view class="label">平时一天喝几两？（1两=50ml）</view>
+    <input type="digit" value="{{liang}}" bindinput="liangField"></input>
+    <view class="label">常喝的酒</view>
+    <input value="{{s.wineName}}" data-k="wineName" bindinput="field"></input>
+    <view class="grid2">
+      <view><view class="label">度数</view><input type="digit" value="{{s.degree}}" data-k="degree" bindinput="numField"></input></view>
+      <view><view class="label">一瓶多少 ml</view><input type="digit" value="{{s.bottleMl}}" data-k="bottleMl" bindinput="numField"></input></view>
+      <view><view class="label">一瓶多少钱（元）</view><input type="digit" value="{{s.bottlePrice}}" data-k="bottlePrice" bindinput="numField"></input></view>
+    </view>
+    <view class="label">戒酒理由</view>
+    <textarea value="{{s.reason}}" data-k="reason" bindinput="field" auto-height></textarea>
+    <button class="btn-gold main-btn" bindtap="save">保存设置</button>
+  </view>
+  <view class="card">
+    <view class="card-title">数据</view>
+    <button class="btn-ghost" bindtap="exportData">导出数据（复制 JSON）</button>
+    <button class="btn-ghost danger" bindtap="resetAll">清空全部数据</button>
+    <view class="muted" style="margin-top:16rpx;">数据只存在本机。换手机前先导出备份。</view>
+  </view>
+  <view class="bottom-space"></view>
+</view>

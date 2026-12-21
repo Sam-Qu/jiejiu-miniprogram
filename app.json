@@ -1,0 +1,54 @@
+{
+  "cloud": true,
+  "pages": [
+    "pages/index/index",
+    "pages/records/records",
+    "pages/sos/sos",
+    "pages/achieve/achieve",
+    "pages/ai/ai",
+    "pages/settings/settings",
+    "pages/setup/setup"
+  ],
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "tabBar": {
+    "backgroundColor": "#FFFFFF",
+    "color": "#6B7C77",
+    "custom": true,
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/records/records",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/sos/sos",
+        "text": "SOS"
+      },
+      {
+        "pagePath": "pages/achieve/achieve",
+        "text": "成就"
+      },
+      {
+        "pagePath": "pages/ai/ai",
+        "text": "AI伙伴"
+      }
+    ],
+    "selectedColor": "#2F9E86"
+  },
+  "window": {
+    "backgroundColor": "#F4F8F6",
+    "navigationBarBackgroundColor": "#F4F8F6",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "戒酒"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.record": {
+      "desc": "用于语音和AI伙伴聊天"
+    }
+  }
+}

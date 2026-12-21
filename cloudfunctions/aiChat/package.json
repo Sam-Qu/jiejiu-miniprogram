@@ -1,0 +1,1 @@
+{"dependencies":{"wx-server-sdk":"~2.6.3"},"description":"戒酒日记 AI 伙伴：服务器端转发到 SCNet DeepSeek，Key 只在云函数环境变量","main":"index.js","name":"aiChat","version":"1.0.0"}

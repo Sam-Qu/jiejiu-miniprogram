@@ -1,0 +1,33 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <view class="card">
+    <view class="card-title">里程碑徽章</view>
+    <view class="badges">
+      <view wx:for="{{badges}}" wx:key="days" class="badge {{item.got?'got':''}}">
+        <view class="badge-star">{{item.got ? '★' : '☆'}}</view>
+        <view class="badge-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">身体恢复时间线</view>
+    <view wx:for="{{recovery}}" wx:key="title" class="step {{item.reached?'reached':''}}">
+      <view class="step-dot">{{item.reached ? '✓' : '·'}}</view>
+      <view class="step-body">
+        <view class="step-title">{{item.title}}</view>
+        <view class="muted">{{item.text}}</view>
+      </view>
+    </view>
+    <view class="muted disclaimer">科普口径，个体差异很大，不构成医疗建议。出现手抖、出汗、心慌、失眠加重等戒断症状，请及时就医，不要硬扛。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">分享海报</view>
+    <canvas id="poster" type="2d" class="poster-canvas"></canvas>
+    <image wx:if="{{posterPath}}" src="{{posterPath}}" mode="widthFix" class="poster-img"></image>
+    <button class="btn-gold" bindtap="makePoster">生成海报</button>
+    <button wx:if="{{posterPath}}" class="btn-ghost" style="margin-top:16rpx;" bindtap="savePoster">保存到相册</button>
+    <button class="btn-ghost" style="margin-top:16rpx;" open-type="share">分享给朋友</button>
+  </view>
+  <view class="bottom-space"></view>
+</view>

@@ -1,0 +1,15 @@
+.page { padding-bottom: 60rpx; text-align: center; }
+.logo { width: 160rpx; height: 160rpx; border-radius: 32rpx; margin-top: 48rpx; }
+.title { font-size: 44rpx; font-weight: 700; margin-top: 20rpx; }
+.sub { padding: 12rpx 48rpx 8rpx; }
+.card { text-align: left; }
+.picker-val { background: var(--card-alt); border-radius: 16rpx; padding: 20rpx; font-size: 30rpx; }
+.modes { display: flex; gap: 16rpx; }
+.mode { flex: 1; text-align: center; padding: 22rpx 0; border-radius: 16rpx; background: var(--card-alt); color: var(--text-sub); font-size: 30rpx; }
+.mode.on { background: var(--primary); color: var(--card); font-weight: 700; }
+.grid2 { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.grid2 > view { width: calc(50% - 8rpx); }
+.main-btn { margin-top: 36rpx; height: 96rpx; line-height: 96rpx; font-size: 34rpx; }
+.bottom-space { height: 40rpx; }
+.presets { flex-wrap: wrap; }
+.presets .mode { flex: 1; min-width: 120rpx; }

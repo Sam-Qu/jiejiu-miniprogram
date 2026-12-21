@@ -1,0 +1,53 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
+  <view class="sunrise">
+  <view class="head">
+    <image class="logo" src="{{theme === 'dark' ? '/images/logo-dark.png' : '/images/logo-light.png'}}" mode="aspectFit"></image>
+    <text class="head-title">戒酒</text>
+    <text class="theme-btn" bindtap="toggleTheme">{{theme === 'dark' ? '☀ 晨光' : '☾ 静夜'}}</text>
+    <text class="gear" bindtap="goSettings">设置</text>
+  </view>
+
+  <view class="ring-wrap">
+    <view class="ring" style="background: conic-gradient(var(--primary) {{ringDeg}}deg, var(--track) 0deg);">
+      <view class="ring-inner">
+        <view class="day-num">{{st.dayNumber}}</view>
+        <view class="day-label">第 {{st.dayNumber}} 天</view>
+        <view class="clock">{{clock}}</view>
+      </view>
+    </view>
+    <view class="muted next" wx:if="{{st.nextMilestone}}">下一里程碑：{{st.nextMilestone}} 天，还差 {{daysLeft}} 天</view>
+    <view class="muted next" wx:else>已超越全部里程碑，了不起</view>
+  </view>
+  </view>
+
+  <button wx:if="{{!st.checkedToday}}" class="btn-gold checkin" bindtap="openCheckin">今日打卡</button>
+  <view wx:else class="card done">今天已打卡 ✓ 心情「{{moods[st.todayCheckin.mood]}}」· 渴望 {{st.todayCheckin.craving}}/10{{st.todayCheckin.drank ? ' · 今天喝了，记下了不清零' : ''}}</view>
+
+  <view class="stats">
+    <view class="stat" bindtap="goRecords"><view class="stat-num">¥{{money}}</view><view class="muted">已省下（约{{perDay}}元/天）</view></view>
+    <view class="stat" bindtap="goRecords"><view class="stat-num">{{pure}}g</view><view class="muted">少摄入纯酒精</view></view>
+    <view class="stat" bindtap="goRecords"><view class="stat-num">{{bottles}}瓶</view><view class="muted">少喝的酒</view></view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">身体正在恢复</view>
+    <view>{{stageText}}</view>
+    <view class="muted" style="margin-top:12rpx;">清醒 {{st.soberDays}} 天 / 共 {{st.dayNumber}} 天（{{st.soberPct}}%）· 喝酒日 {{st.drankDays}} 天，破戒不清零</view>
+  </view>
+  <view class="bottom-space"></view>
+
+  <view wx:if="{{showCheckin}}" class="mask" bindtap="closeCheckin">
+    <view class="sheet" catchtap="noop">
+      <view class="card-title">今日打卡</view>
+      <view class="label">今天心情怎么样？</view>
+      <view class="moods">
+        <view wx:for="{{moods}}" wx:key="*this" class="mood {{mood===index?'on':''}}" data-i="{{index}}" bindtap="pickMood">{{item}}</view>
+      </view>
+      <view class="label">想喝酒的程度：{{craving}} / 10</view>
+      <slider value="{{craving}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="cravingChange"></slider>
+      <view class="row"><text>今天喝酒了吗？</text><switch checked="{{drank}}" color="var(--primary)" bindchange="drankChange"></switch></view>
+      <view class="muted">喝了也没关系，记下来就好，天数不清零。</view>
+      <button class="btn-gold" style="margin-top:28rpx;" bindtap="submitCheckin">保存打卡</button>
+    </view>
+  </view>
+</view>
