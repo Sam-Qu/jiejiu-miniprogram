@@ -70,14 +70,8 @@ Page({
   copyRefusal(e) {
     const text = e.currentTarget.dataset.t;
     if (!text) return;
-    privacy.requirePrivacy().then(ok => {
-      if (!ok) return;
-      wx.setClipboardData({
-        data: text,
-        success: () => wx.showToast({ title: '已复制，可以直接说或发出去', icon: 'none' }),
-        fail: () => wx.showToast({ title: '复制失败，直接照着说也可以', icon: 'none' })
-      });
-    });
+    // 必须在点击回调里同步调用。先等隐私授权再复制，手势会失效，手机上会复制失败。
+    privacy.copyText(text, '已复制，可以直接说或发出去', '复制失败，直接照着说也可以');
   },
   intensityChange(e) { this.setData({ intensity: e.detail.value }); },
   drankChange(e) { this.setData({ drank: e.detail.value }); },

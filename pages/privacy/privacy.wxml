@@ -8,20 +8,14 @@
     <view class="p">起始日、酒量、打卡、渴望记录和主题选择默认只存在你的手机里，不会因为打开首页、记录、SOS、成就这些页面而上传到我们的服务器。你可以在设置里导出或清空。</view>
   </view>
   <view class="card">
-    <view class="card-title">AI 伙伴会处理哪些信息</view>
-    <view class="p">当你主动打字或按住说话时，对话文字会通过微信云函数转发到第三方大模型，用来生成回复。语音会先送到语音识别服务转成文字；语音回复会再送到语音合成服务生成音频。</view>
-    <view class="p">请不要在对话里填写身份证号、病历细节或其他你不想交给第三方处理的内容。AI 回复属于人工智能生成内容，页面上会标注「AI 生成」。</view>
-  </view>
-  <view class="card">
     <view class="card-title">需要的权限</view>
-    <view class="p">麦克风：仅在你按住说话时使用，用于语音聊天。</view>
     <view class="p">相册（仅写入）：仅在你保存成就海报时使用。</view>
-    <view class="p">剪切板：仅在你导出数据时，把备份内容写入剪切板。</view>
-    <view class="p">你可以拒绝授权，拒绝后仍可使用打卡、记录、SOS 和打字聊天。</view>
+    <view class="p">剪切板：在你导出数据时写入备份内容；在 SOS 页点一句拒酒话时，把该句写入剪切板。</view>
+    <view class="p">你可以拒绝授权，拒绝后仍可使用打卡、记录和 SOS。</view>
   </view>
   <view class="card">
     <view class="card-title">健康免责</view>
-    <view class="p">身体恢复时间线、AI 建议和呼吸练习都只是一般性陪伴与科普，个体差异很大。如果出现手抖、出汗、心慌、幻觉、抽搐等严重戒断症状，请立即就医或拨打 120，不要硬扛。</view>
+    <view class="p">身体恢复时间线、每日一句、应对卡片和呼吸练习都只是一般性陪伴与科普，个体差异很大。如果出现手抖、出汗、心慌、幻觉、抽搐等严重戒断症状，请立即就医或拨打 120，不要硬扛。</view>
   </view>
   <view class="card">
     <button class="btn-ghost" bindtap="openWxPrivacy">查看微信隐私保护指引</button>

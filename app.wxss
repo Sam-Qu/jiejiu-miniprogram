@@ -1,11 +1,11 @@
 page, .theme-light {
   --bg: #F4F8F6; --card: #FFFFFF; --card-alt: #EAF3F0; --text: #1F2D2A; --text-sub: #6B7C77;
-  --primary: #2F9E86; --on-primary: #FFFFFF; --gold: #D9A441; --warn: #E8806B; --line: #E3ECE8;
+  --primary: #2F9E86; --on-primary: #0F1A1C; --gold: #D9A441; --gold-ink: #8C6410; --warn: #E8806B; --line: #E3ECE8;
   --sunrise1: #D8EFE6; --sunrise2: #EFF7F2; --track: #DCEBE5;
 }
 .theme-dark {
   --bg: #0F1A1C; --card: #17262A; --card-alt: #1D2F33; --text: #E4EFEC; --text-sub: #8FA6A1;
-  --primary: #4FC3A8; --on-primary: #0F1A1C; --gold: #E3B65A; --warn: #F0937F; --line: #233539;
+  --primary: #4FC3A8; --on-primary: #0F1A1C; --gold: #E3B65A; --gold-ink: #E3B65A; --warn: #F0937F; --line: #233539;
   --sunrise1: #17302F; --sunrise2: #122326; --track: #233539;
 }
 .page { min-height: 100vh; background: var(--bg); color: var(--text); box-sizing: border-box; }

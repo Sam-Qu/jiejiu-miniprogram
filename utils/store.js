@@ -1,4 +1,4 @@
-// 数据层：打卡和设置存本地 wx.setStorageSync。AI 对话/语音会走云函数，见隐私说明页。
+// 数据层：打卡和设置存本地 wx.setStorageSync。
 const KEY = 'jiejiu_data_v1';
 function pad0(n) { return n < 10 ? '0' + n : '' + n; }
 function todayDefault() { const d = new Date(); return d.getFullYear() + '-' + pad0(d.getMonth() + 1) + '-' + pad0(d.getDate()); }

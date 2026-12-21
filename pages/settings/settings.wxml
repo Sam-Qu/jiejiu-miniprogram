@@ -1,6 +1,6 @@
 <view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
   <view class="card">
-    <view class="theme-row"><text>深色模式「静夜」</text><switch checked="{{theme === 'dark'}}" color="#2F9E86" bindchange="onThemeChange" /></view>
+    <view class="theme-row"><text>深色模式「静夜」</text><switch checked="{{theme === 'dark'}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="onThemeChange" /></view>
   </view>
   <view class="card" wx:if="{{s}}">
     <view class="label">戒酒起始日</view>
@@ -31,13 +31,13 @@
     <view class="card-title">数据</view>
     <button class="btn-ghost" bindtap="exportData">导出数据（复制 JSON）</button>
     <button class="btn-ghost danger" bindtap="resetAll">清空全部数据</button>
-    <view class="muted" style="margin-top:16rpx;">打卡和设置只存在本机。换手机前先导出备份。AI 对话和语音会发送到云函数处理，详见隐私说明。</view>
+    <view class="muted" style="margin-top:16rpx;">打卡和设置只存在本机。换手机前先导出备份。详见隐私说明。</view>
   </view>
   <view class="card">
     <view class="card-title">隐私与说明</view>
     <button class="btn-ghost" bindtap="goPrivacy">查看隐私与免责说明</button>
     <button class="btn-ghost" style="margin-top:16rpx;" bindtap="openWxPrivacy">打开微信隐私保护指引</button>
-    <view class="muted" style="margin-top:16rpx;">本小程序用于戒酒记录和习惯养成，不提供医疗诊断或治疗。AI 回复由人工智能生成。</view>
+    <view class="muted" style="margin-top:16rpx;">本小程序用于戒酒记录和习惯养成，不提供医疗诊断或治疗。</view>
   </view>
   <view class="bottom-space"></view>
 </view>
