@@ -12,7 +12,7 @@ function hmac(key,s){return crypto.createHmac('sha256',key).update(s).digest();}
 function callTencent(service, action, version, payload){
   return new Promise((resolve,reject)=>{
     const secretId=process.env.TENCENT_SECRET_ID, secretKey=process.env.TENCENT_SECRET_KEY;
-    if(!secretId||!secretKey) return resolve({ok:false,error:'云函数未配置 TENCENT_SECRET_ID / TENCENT_SECRET_KEY'});
+    if(!secretId||!secretKey) return resolve({ok:false,error:'语音服务未配置'});
     const host=service+'.tencentcloudapi.com';
     const body=JSON.stringify(payload);
     const ts=Math.floor(Date.now()/1000);
@@ -61,9 +61,13 @@ function splitText(text,max){
 
 exports.main=async(event)=>{
   if(event.action==='asr'){
-    if(!event.audio) return {ok:false,error:'没有录音数据'};
+    if(!event.audio || typeof event.audio!=='string') return {ok:false,error:'没有录音数据'};
+    if(event.audio.length>1800000) return {ok:false,error:'录音太长，请缩短后再试'};
+    let dataLen=0;
+    try{ dataLen=Buffer.from(event.audio,'base64').length; }catch(e){ return {ok:false,error:'录音数据无效'}; }
+    if(!dataLen) return {ok:false,error:'录音数据无效'};
     const r=await callTencent('asr','SentenceRecognition','2019-06-14',{
-      EngSerViceType:'16k_zh',SourceType:1,VoiceFormat:'mp3',Data:event.audio,DataLen:Buffer.from(event.audio,'base64').length
+      EngSerViceType:'16k_zh',SourceType:1,VoiceFormat:'mp3',Data:event.audio,DataLen:dataLen
     });
     if(!r.ok) return r;
     return {ok:true,text:(r.data.Result||'').trim()};

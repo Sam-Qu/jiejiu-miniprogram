@@ -11,5 +11,6 @@
 .grid2 > view { width: calc(50% - 8rpx); }
 .main-btn { margin-top: 36rpx; height: 96rpx; line-height: 96rpx; font-size: 34rpx; }
 .bottom-space { height: 40rpx; }
+.privacy-link { margin-top: 24rpx; text-decoration: underline; }
 .presets { flex-wrap: wrap; }
 .presets .mode { flex: 1; min-width: 120rpx; }

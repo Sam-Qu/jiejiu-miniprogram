@@ -1,8 +1,12 @@
-.page { background: var(--bg); display: flex; flex-direction: column; height: 100vh; padding-bottom: 170rpx; box-sizing: border-box; }
+.page { background: var(--bg); display: flex; flex-direction: column; height: 100vh; padding-bottom: calc(180rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.ai-banner { margin: 16rpx 24rpx 0; padding: 12rpx 20rpx; border-radius: 16rpx; background: var(--card-alt); color: var(--text-sub); font-size: 24rpx; text-align: center; }
 .chat { background: var(--bg); flex: 1; min-height: 0; padding: 24rpx; box-sizing: border-box; }
 .msg-row { display: flex; margin-bottom: 20rpx; }
 .msg-row.user { justify-content: flex-end; }
-.bubble { max-width: 78%; padding: 20rpx 24rpx; border-radius: 24rpx; font-size: 30rpx; line-height: 1.55; white-space: pre-wrap; word-break: break-all; }
+.bubble-wrap { max-width: 78%; display: flex; flex-direction: column; }
+.bubble-wrap.user { align-items: flex-end; }
+.ai-tag { font-size: 20rpx; color: var(--text-sub); margin: 0 8rpx 6rpx; }
+.bubble { max-width: 100%; padding: 20rpx 24rpx; border-radius: 24rpx; font-size: 30rpx; line-height: 1.55; white-space: pre-wrap; word-break: break-all; }
 .bubble.assistant { background: var(--card); border-bottom-left-radius: 8rpx; }
 .bubble.user { background: var(--primary); color: var(--on-primary); border-bottom-right-radius: 8rpx; }
 .chat-space { height: 20rpx; }
@@ -12,5 +16,6 @@
 .input { flex: 1; }
 .send { width: 160rpx; height: 84rpx; line-height: 84rpx; font-size: 30rpx; }
 .note { text-align: center; padding: 8rpx 24rpx; font-size: 22rpx; }
+.link { color: var(--primary); margin-left: 8rpx; }
 .voice-btn { margin: 8rpx 24rpx 4rpx; height: 104rpx; line-height: 104rpx; font-size: 34rpx; font-weight: 600; color: #fff; background: var(--primary); border-radius: 999rpx; box-shadow: 0 8rpx 24rpx rgba(47,158,134,.35); }
 .voice-btn.recording { background: var(--warn); }

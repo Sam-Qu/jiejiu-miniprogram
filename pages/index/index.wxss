@@ -10,9 +10,12 @@
 .day-label { font-size: 32rpx; margin-top: 8rpx; }
 .clock { font-size: 30rpx; color: var(--text-sub); margin-top: 10rpx; font-variant-numeric: tabular-nums; }
 .next { margin-top: 24rpx; }
+.quote-card { margin-top: 8rpx; }
+.quote-text { font-size: 30rpx; line-height: 1.7; }
 .checkin { margin: 30rpx 24rpx; height: 96rpx; line-height: 96rpx; font-size: 34rpx; }
 .done { text-align: center; }
 .stats { display: flex; margin: 0 24rpx; gap: 16rpx; }
+.taper-note { margin: 12rpx 28rpx 0; }
 .stat { flex: 1; background: var(--card); border-radius: 24rpx; padding: 24rpx 8rpx; text-align: center; }
 .stat-num { font-size: 40rpx; font-weight: 700; color: var(--primary); }
 .bottom-space { height: 40rpx; }

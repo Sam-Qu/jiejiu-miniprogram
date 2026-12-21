@@ -38,10 +38,12 @@ function postJson(url, body, headers) {
 
 exports.main = async (event) => {
   const key = process.env.SCNET_API_KEY;
-  if (!key) return { ok: false, error: '云函数未配置环境变量 SCNET_API_KEY' };
+  if (!key) return { ok: false, error: 'AI 服务未配置' };
   const incoming = Array.isArray(event.messages) ? event.messages.slice(-10) : [];
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT +
-    (event.dayNumber ? '\n用户今天是戒酒第 ' + event.dayNumber + ' 天。' : '') }]
+  const dayNumber = parseInt(event.dayNumber, 10);
+  const dayLine = (isFinite(dayNumber) && dayNumber > 0 && dayNumber < 20000)
+    ? '\n用户今天是戒酒第 ' + dayNumber + ' 天。' : '';
+  const messages = [{ role: 'system', content: SYSTEM_PROMPT + dayLine }]
     .concat(incoming.filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content)
       .map(m => ({ role: m.role, content: String(m.content).slice(0, 2000) })));
   try {

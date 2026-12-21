@@ -21,12 +21,29 @@
     <view wx:for="{{actions}}" wx:key="*this" class="action">· {{item}}</view>
   </view>
 
+  <view class="card">
+    <view class="card-title">渴望应对卡片</view>
+    <view class="muted tip">先选一个最像现在的场景，按卡片上的短句和做法缓一缓。</view>
+    <view class="chips">
+      <view wx:for="{{cards}}" wx:key="id" class="chip {{cardId===item.id?'on':''}}" data-id="{{item.id}}" bindtap="pickCard">{{item.scene}}</view>
+    </view>
+    <view class="cope-line">{{card.line}}</view>
+    <view wx:for="{{card.steps}}" wx:key="*this" class="action">· {{item}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">拒酒可以这样说</view>
+    <view class="muted tip">点一句就能复制。酒桌上照着说，或先发给自己备用。</view>
+    <view wx:for="{{refusals}}" wx:key="*this" class="refusal" data-t="{{item}}" bindtap="copyRefusal">{{item}}</view>
+  </view>
+
   <view wx:if="{{done}}" class="card">
     <view class="card-title">记录这次渴望</view>
     <view class="label">刚才的强度：{{intensity}} / 10</view>
-    <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="var(--primary)" bindchange="intensityChange"></slider>
-    <view class="row"><text>最后喝了吗？</text><switch checked="{{drank}}" color="var(--primary)" bindchange="drankChange"></switch></view>
+    <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="intensityChange"></slider>
+    <view class="row"><text>最后喝了吗？</text><switch checked="{{drank}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="drankChange"></switch></view>
     <button class="btn-gold" style="margin-top:24rpx;" bindtap="saveRecord">保存记录</button>
   </view>
+  <view class="muted" style="padding: 8rpx 48rpx 0;">呼吸练习不能替代医疗救助。出现手抖、幻觉、抽搐等严重戒断症状，请立即就医或拨打 120。</view>
   <view class="bottom-space"></view>
 </view>
