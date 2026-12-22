@@ -3,6 +3,9 @@
   <view class="muted sub">渴望像浪头，涨上来，也会退下去。你已经坚持到第 {{dayNumber}} 天。</view>
 
   <view class="breath-wrap">
+    <view class="breath-ring" style="background: conic-gradient(var(--primary) {{ringDeg}}deg, var(--track) 0deg);">
+      <view class="breath-ring-hole"></view>
+    </view>
     <view class="breath" style="transform: scale({{scale}}); transition: transform {{transSecs}}s ease-in-out;"></view>
     <view class="phase">{{phase}}</view>
   </view>
