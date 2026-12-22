@@ -27,7 +27,6 @@
     <image wx:if="{{posterPath}}" src="{{posterPath}}" mode="widthFix" class="poster-img"></image>
     <button class="{{posterPath ? 'btn-ghost' : 'btn-gold'}}" bindtap="makePoster">生成海报</button>
     <button wx:if="{{posterPath}}" class="btn-gold" style="margin-top:16rpx;" bindtap="savePoster">保存到相册</button>
-    <button class="btn-ghost" style="margin-top:16rpx;" open-type="share">分享给朋友</button>
   </view>
   <view class="bottom-space"></view>
 </view>
