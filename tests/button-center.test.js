@@ -18,7 +18,7 @@ const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'))
 
 assert.ok(homeWxml.indexOf('>今日打卡</button>') >= 0);
 assert.ok(homeWxml.indexOf('>保存打卡</button>') >= 0);
-assert.ok(sosWxml.indexOf('>开始呼吸 · 10 分钟</button>') >= 0);
+assert.ok(sosWxml.indexOf('开始呼吸 · {{durationMin}} 分钟') >= 0);
 assert.ok(sosWxml.indexOf('>保存记录</button>') >= 0);
 assert.ok(sosWxml.indexOf('start-btn') >= 0);
 assert.ok(sosWxml.indexOf('>我好些了，结束</button>') >= 0);

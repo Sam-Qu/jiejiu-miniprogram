@@ -1,5 +1,5 @@
 <view class="page {{theme === 'dark' ? 'theme-dark' : 'theme-light'}}">
-  <view class="title">想喝了？先陪它待十分钟</view>
+  <view class="title">想喝了？先陪它待一会儿</view>
   <view class="muted sub">渴望像浪头，涨上来，也会退下去。你已经坚持到第 {{dayNumber}} 天。</view>
 
   <view class="breath-wrap">
@@ -11,7 +11,10 @@
   </view>
   <view class="count">{{remainText}}</view>
 
-  <button wx:if="{{!running && !done}}" class="btn-gold main-btn start-btn" bindtap="start">开始呼吸 · 10 分钟</button>
+  <view wx:if="{{!running && !done}}" class="duration-row">
+    <view wx:for="{{durations}}" wx:key="*this" class="chip {{durationMin===item?'on':''}}" data-min="{{item}}" bindtap="pickDuration">{{item}} 分钟</view>
+  </view>
+  <button wx:if="{{!running && !done}}" class="btn-gold main-btn start-btn" bindtap="start">开始呼吸 · {{durationMin}} 分钟</button>
   <button wx:if="{{running}}" class="btn-ghost main-btn stop-btn" bindtap="stopEarly">我好些了，结束</button>
 
   <view wx:if="{{done}}" class="card">

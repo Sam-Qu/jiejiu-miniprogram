@@ -25,18 +25,22 @@ assert.ok(wxss.indexOf('@keyframes') < 0);
 assert.ok(wxss.indexOf('animation:') < 0);
 
 assert.ok(js.indexOf('ringDeg: 360') >= 0);
-assert.ok(js.indexOf('ringDeg: ringDeg(r)') >= 0);
+assert.ok(js.indexOf('ringDeg: ringDeg(r, this.data.sessionSecs)') >= 0);
 assert.ok(js.indexOf('ringDeg: 0') >= 0);
 assert.ok(js.indexOf('stopAll()') >= 0);
 assert.ok(js.indexOf('this._paused = true') >= 0);
 
-function ringDeg(remain) {
-  const left = Math.max(0, Math.min(600, remain || 0));
-  return Math.round(left / 600 * 360);
+function ringDeg(remain, total) {
+  const span = total || 1;
+  const left = Math.max(0, Math.min(span, remain || 0));
+  return Math.round(left / span * 360);
 }
-assert.strictEqual(ringDeg(600), 360);
-assert.strictEqual(ringDeg(571), 343);
-assert.strictEqual(ringDeg(0), 0);
-assert.ok(js.indexOf('left / SESSION_SECS * 360') >= 0);
+assert.strictEqual(ringDeg(600, 600), 360);
+assert.strictEqual(ringDeg(571, 600), 343);
+assert.strictEqual(ringDeg(180, 180), 360);
+assert.strictEqual(ringDeg(90, 180), 180);
+assert.strictEqual(ringDeg(0, 300), 0);
+assert.ok(js.indexOf('left / span * 360') >= 0);
+assert.ok(js.indexOf('ringDeg(r, this.data.sessionSecs)') >= 0);
 
 console.log('sos ring checks passed');

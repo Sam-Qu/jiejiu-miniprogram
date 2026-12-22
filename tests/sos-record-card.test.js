@@ -32,13 +32,16 @@ assert.ok(js.indexOf('done: false') >= 0);
 assert.ok(fs.readFileSync(path.join(root, 'utils/sync.js'), 'utf8').indexOf("name: 'recordSync'") >= 0);
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
-function usedText(remain, completed) {
+function usedText(remain, completed, total) {
   const left = completed ? 0 : Math.max(0, remain || 0);
-  const elapsed = Math.min(600, 600 - left);
+  const elapsed = Math.min(total, total - left);
   return '用时 ' + Math.floor(elapsed / 60) + ':' + pad(elapsed % 60);
 }
-assert.strictEqual(usedText(1, true), '用时 10:00');
-assert.strictEqual(usedText(582, false), '用时 0:18');
-assert.ok(js.indexOf('SESSION_SECS - left') >= 0);
+assert.strictEqual(usedText(1, true, 600), '用时 10:00');
+assert.strictEqual(usedText(582, false, 600), '用时 0:18');
+assert.strictEqual(usedText(1, true, 180), '用时 3:00');
+assert.strictEqual(usedText(162, false, 180), '用时 0:18');
+assert.ok(js.indexOf('total - left') >= 0);
+assert.ok(js.indexOf('this.data.sessionSecs') >= 0);
 
 console.log('sos record card checks passed');
