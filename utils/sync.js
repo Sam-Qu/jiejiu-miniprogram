@@ -109,10 +109,23 @@ function settingsAfterWipe(form) {
   return s;
 }
 
+function keepLocalStartAt(clean) {
+  const local = store.load();
+  if (!clean || !clean.settings || !local.settings) return clean;
+  if (clean.settings.startDate !== local.settings.startDate) return clean;
+  const localAt = Number(local.settings.startAt) || 0;
+  const remoteAt = Number(clean.settings.startAt) || 0;
+  const at = wipedAt();
+  if (localAt && (!remoteAt || (at && remoteAt <= at && localAt > at))) {
+    clean.settings = Object.assign({}, clean.settings, { startAt: localAt });
+  }
+  return clean;
+}
+
 function stripPreWipe(doc) {
   const at = wipedAt();
   const clean = logic.sanitizeDoc(doc);
-  if (!at) return clean;
+  if (!at) return keepLocalStartAt(clean);
   const local = store.load();
   if ((clean.settingsUpdatedAt || 0) <= at) {
     clean.settings = local.settings;
@@ -135,7 +148,7 @@ function stripPreWipe(doc) {
   });
   clean.checkins = checkins;
   clean.cravings = (clean.cravings || []).filter(item => item && (item.ts || 0) > at);
-  return clean;
+  return keepLocalStartAt(clean);
 }
 
 function onApplied(fn) {

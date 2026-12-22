@@ -56,6 +56,9 @@ function sanitizeSettings(raw) {
   s.wineName = String(s.wineName || '').slice(0, 40);
   s.reason = String(s.reason || base.reason).slice(0, 200);
   s.mode = s.mode === 'taper' ? 'taper' : 'quit';
+  const startAt = Number(s.startAt);
+  if (isFinite(startAt) && startAt > 0) s.startAt = startAt;
+  else delete s.startAt;
   return s;
 }
 
@@ -194,8 +197,13 @@ function mergeDocs(localRaw, cloudRaw) {
   const deleted = mergeDeleted(local.deletedCravings, cloud.deletedCravings);
   const settingsFromCloud = (cloud.settingsUpdatedAt || cloud.updatedAt || 0) > (local.settingsUpdatedAt || local.updatedAt || 0);
   const themeFromCloud = (cloud.updatedAt || 0) > (local.updatedAt || 0);
+  const settings = Object.assign({}, settingsFromCloud ? cloud.settings : local.settings);
+  const otherSettings = settingsFromCloud ? local.settings : cloud.settings;
+  if (settings.startDate === otherSettings.startDate && !settings.startAt && otherSettings.startAt) {
+    settings.startAt = otherSettings.startAt;
+  }
   return {
-    settings: settingsFromCloud ? cloud.settings : local.settings,
+    settings,
     checkins: mergeCheckins(local.checkins, cloud.checkins),
     cravings: mergeCravings(local.cravings, cloud.cravings, deleted),
     setupDone: !!(local.setupDone || cloud.setupDone),
