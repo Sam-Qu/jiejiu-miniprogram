@@ -11,6 +11,14 @@
   <button wx:if="{{!running && !done}}" class="btn-gold main-btn start-btn" bindtap="start">开始呼吸 · 10 分钟</button>
   <button wx:if="{{running}}" class="btn-ghost main-btn" bindtap="stopEarly">我好些了，结束</button>
 
+  <view wx:if="{{done}}" class="card">
+    <view class="card-title">记录这次渴望</view>
+    <view class="label">刚才的强度：{{intensity}} / 10</view>
+    <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="intensityChange"></slider>
+    <view class="row"><text>最后喝了吗？</text><switch checked="{{drank}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="drankChange"></switch></view>
+    <button class="btn-gold" style="margin-top:24rpx;" bindtap="saveRecord">保存记录</button>
+  </view>
+
   <view class="card reason-card">
     <view class="card-title">你为什么戒酒</view>
     <view class="reason">{{reason}}</view>
@@ -37,13 +45,6 @@
     <view wx:for="{{refusals}}" wx:key="*this" class="refusal" data-t="{{item}}" bindtap="copyRefusal">{{item}}</view>
   </view>
 
-  <view wx:if="{{done}}" class="card">
-    <view class="card-title">记录这次渴望</view>
-    <view class="label">刚才的强度：{{intensity}} / 10</view>
-    <slider value="{{intensity}}" min="0" max="10" step="1" activeColor="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="intensityChange"></slider>
-    <view class="row"><text>最后喝了吗？</text><switch checked="{{drank}}" color="{{theme === 'dark' ? '#4FC3A8' : '#2F9E86'}}" bindchange="drankChange"></switch></view>
-    <button class="btn-gold" style="margin-top:24rpx;" bindtap="saveRecord">保存记录</button>
-  </view>
   <view class="muted" style="padding: 8rpx 48rpx 0;">呼吸练习不能替代医疗救助。出现手抖、幻觉、抽搐等严重戒断症状，请立即就医或拨打 120。</view>
   <view class="bottom-space"></view>
 </view>

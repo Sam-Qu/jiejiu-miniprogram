@@ -8,6 +8,13 @@ const PHASES = [
   { name: '屏息', secs: 4, scale: 1.35 },
   { name: '呼气', secs: 6, scale: 1.0 }
 ];
+const SESSION_SECS = 600;
+
+function usedText(remain, completed) {
+  const left = completed ? 0 : Math.max(0, remain || 0);
+  const elapsed = Math.min(SESSION_SECS, SESSION_SECS - left);
+  return '用时 ' + Math.floor(elapsed / 60) + ':' + store.pad(elapsed % 60);
+}
 Page({
   behaviors: [themeBehavior],
   data: { running: false, phase: '准备好了\n就开始', scale: 1, transSecs: 0, remain: 600, remainText: '10:00',
@@ -46,7 +53,7 @@ Page({
     this.runPhase(this._phaseIndex || 0);
     this.countTimer = setInterval(() => {
       const r = this.data.remain - 1;
-      if (r <= 0) { this.finish(); return; }
+      if (r <= 0) { this.finish(true); return; }
       this.setData({ remain: r, remainText: Math.floor(r / 60) + ':' + store.pad(r % 60) });
     }, 1000);
   },
@@ -57,12 +64,16 @@ Page({
     this.setData({ phase: p.name, scale: p.scale, transSecs: p.secs });
     this.breathTimer = setTimeout(() => this.runPhase(i + 1), p.secs * 1000);
   },
-  finish() {
+  finish(completed) {
     this.stopAll();
     this._paused = false;
-    this.setData({ running: false, done: true, phase: '这一波过去了', scale: 1, transSecs: 1, remain: 0, remainText: '0:00' });
+    const remain = completed ? 0 : this.data.remain;
+    this.setData({
+      running: false, done: true, phase: '这一波过去了', scale: 1, transSecs: 1,
+      remain, remainText: usedText(this.data.remain, !!completed)
+    });
   },
-  stopEarly() { this.finish(); },
+  stopEarly() { this.finish(false); },
   pickCard(e) {
     const id = e.currentTarget.dataset.id;
     this.setData({ cardId: id, card: copy.cardById(id) });
