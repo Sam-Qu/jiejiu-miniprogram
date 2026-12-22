@@ -4,6 +4,7 @@ const store = require('./store.js');
 const logic = require('./recordLogic.js');
 
 const WIPE_KEY = 'jiejiu_pending_wipe';
+const WIPED_AT_KEY = 'jiejiu_wiped_at';
 const listeners = [];
 let started = false;
 let timer = null;
@@ -24,6 +25,39 @@ function setPendingWipe(on) {
     if (on) wx.setStorageSync(WIPE_KEY, 1);
     else wx.removeStorageSync(WIPE_KEY);
   } catch (e) {}
+}
+
+function wipedAt() {
+  try {
+    const n = Number(wx.getStorageSync(WIPED_AT_KEY));
+    return isFinite(n) && n > 0 ? n : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function setWipedAt(ts) {
+  try { wx.setStorageSync(WIPED_AT_KEY, ts); } catch (e) {}
+}
+
+function stripPreWipe(doc) {
+  const at = wipedAt();
+  const clean = logic.sanitizeDoc(doc);
+  if (!at) return clean;
+  const local = store.load();
+  if ((clean.settingsUpdatedAt || 0) <= at) {
+    clean.settings = local.settings;
+    clean.settingsUpdatedAt = local.settingsUpdatedAt || 0;
+    clean.setupDone = !!local.setupDone;
+  }
+  const checkins = {};
+  Object.keys(clean.checkins || {}).forEach(day => {
+    const item = clean.checkins[day];
+    if (item && (item.ts || 0) > at) checkins[day] = item;
+  });
+  clean.checkins = checkins;
+  clean.cravings = (clean.cravings || []).filter(item => item && (item.ts || 0) > at);
+  return clean;
 }
 
 function onApplied(fn) {
@@ -65,7 +99,7 @@ function localPayload() {
 
 function applyRemote(payload) {
   if (!payload || typeof payload !== 'object') return false;
-  const doc = logic.sanitizeDoc(payload);
+  const doc = stripPreWipe(payload);
   store.replaceFromCloud(doc);
   if (doc.theme) {
     try {
@@ -178,6 +212,7 @@ function start() {
 function wipe() {
   epoch += 1;
   const writesAtStart = localWriteSerial;
+  setWipedAt(Date.now());
   setPendingWipe(true);
   clearLocalRecords();
   notify();
