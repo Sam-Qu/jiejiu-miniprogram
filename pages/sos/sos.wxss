@@ -34,6 +34,7 @@
   justify-content: center;
   box-sizing: border-box;
 }
+.stop-btn::after { border: none; }
 .reason-card, .card { text-align: left; }
 .reason { font-size: 34rpx; line-height: 1.6; }
 .action { font-size: 30rpx; padding: 10rpx 0; }

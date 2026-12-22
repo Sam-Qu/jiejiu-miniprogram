@@ -22,6 +22,8 @@ assert.ok(sosWxml.indexOf('开始呼吸 · {{durationMin}} 分钟') >= 0);
 assert.ok(sosWxml.indexOf('>保存记录</button>') >= 0);
 assert.ok(sosWxml.indexOf('start-btn') >= 0);
 assert.ok(sosWxml.indexOf('>我好些了，结束</button>') >= 0);
+assert.ok(sosWxml.indexOf('class="btn-gold main-btn stop-btn"') >= 0);
+assert.ok(sosWxml.indexOf('btn-ghost main-btn stop-btn') < 0);
 assert.ok(sosWxml.indexOf('stop-btn') >= 0);
 assert.ok(settingsWxml.indexOf('>保存设置</button>') >= 0);
 assert.ok(setupWxml.indexOf('>就这样，开始</button>') >= 0);
