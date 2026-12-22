@@ -109,6 +109,12 @@ function save(d, opts) {
       if (opts.settings) next.settingsUpdatedAt = now;
     }
     next.deletedCravings = logic.sanitizeDeleted(next.deletedCravings);
+    if (opts.settings) {
+      try {
+        const sync = require('./sync.js');
+        if (sync && typeof sync.settingsAfterWipe === 'function') next.settings = sync.settingsAfterWipe(next.settings);
+      } catch (e) {}
+    }
     wx.setStorageSync(KEY, next);
     if (!opts.silent && afterSaveHook) {
       try { afterSaveHook(); } catch (e) {}

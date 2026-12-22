@@ -1,5 +1,6 @@
 const themeBehavior = require('../../utils/theme.js');
 const store = require('../../utils/store.js');
+const sync = require('../../utils/sync.js');
 Page({
   behaviors: [themeBehavior],
   onShow() {
@@ -33,7 +34,10 @@ Page({
     const liang = parseFloat(e.detail.value) || 0; const s = this.data.s;
     s.dailyMl = Math.round(liang * 50); this.setData({ s, liang });
   },
-  dateChange(e) { const s = this.data.s; s.startDate = e.detail.value; this.setData({ s }); },
+  dateChange(e) {
+    const s = this.data.s; s.startDate = e.detail.value; this.setData({ s });
+    sync.markStartDateEdited();
+  },
   pickWine(e) {
     const presets = [
       { wineName: '白酒', degree: 52, bottleMl: 500 },
@@ -47,10 +51,12 @@ Page({
   pickMode(e) { const s = this.data.s; s.mode = e.currentTarget.dataset.m; this.setData({ s }); },
   goPrivacy() { wx.navigateTo({ url: '/pages/privacy/privacy' }); },
   confirm() {
-    const err = store.validateSettings(this.data.s);
+    const s = sync.settingsAfterWipe(this.data.s);
+    this.setData({ s });
+    const err = store.validateSettings(s);
     if (err) { wx.showToast({ title: err, icon: 'none' }); return; }
     const d = store.load();
-    d.settings = this.data.s; d.setupDone = true;
+    d.settings = s; d.setupDone = true;
     if (!store.save(d, { settings: true })) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.switchTab({ url: '/pages/index/index' });
   }

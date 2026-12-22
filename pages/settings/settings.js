@@ -14,14 +14,19 @@ Page({
   field(e) { const s = this.data.s; s[e.currentTarget.dataset.k] = e.detail.value; this.setData({ s }); this.markEdited(); },
   numField(e) { const s = this.data.s; s[e.currentTarget.dataset.k] = parseFloat(e.detail.value) || 0; this.setData({ s }); this.markEdited(); },
   liangField(e) { const liang = parseFloat(e.detail.value) || 0; const s = this.data.s; s.dailyMl = Math.round(liang * 50); this.setData({ s, liang }); this.markEdited(); },
-  dateChange(e) { const s = this.data.s; s.startDate = e.detail.value; this.setData({ s }); this.markEdited(); },
+  dateChange(e) {
+    const s = this.data.s; s.startDate = e.detail.value; this.setData({ s });
+    this.markEdited();
+    sync.markStartDateEdited();
+  },
   pickMode(e) { const s = this.data.s; s.mode = e.currentTarget.dataset.m; this.setData({ s }); this.markEdited(); },
   save() {
-    // 清空后如果页面还停在旧表单，保存不能把清空前的起始日写回去。
-    if (sync.wipedAt() && !sync.editedAfterWipe()) this.onShow();
-    const err = store.validateSettings(this.data.s);
+    // 清空后的保存不看有没有触发过输入事件。只有用户自己改过起始日，才保存表单里的日期。
+    const s = sync.settingsAfterWipe(this.data.s);
+    this.setData({ s });
+    const err = store.validateSettings(s);
     if (err) { wx.showToast({ title: err, icon: 'none' }); return; }
-    const d = store.load(); d.settings = this.data.s; d.setupDone = true;
+    const d = store.load(); d.settings = s; d.setupDone = true;
     if (!store.save(d, { settings: true })) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.showToast({ title: '已保存' });
   },

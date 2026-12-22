@@ -25,7 +25,7 @@ const OLD = {
 };
 
 function loadFresh() {
-  ['../utils/store.js', '../utils/sync.js', '../utils/recordLogic.js', '../pages/settings/settings.js'].forEach(p => {
+  ['../utils/store.js', '../utils/sync.js', '../utils/recordLogic.js', '../pages/settings/settings.js', '../pages/setup/setup.js'].forEach(p => {
     delete require.cache[require.resolve(p)];
   });
 }
@@ -169,11 +169,166 @@ async function staleFormSave(kind) {
   now += 1000;
   page.save();
   assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' stale form must not save old start date');
-  assert.notStrictEqual(store.load().settings.bottlePrice, 100, kind + ' stale form must not save old price');
   cloud.set(JSON.parse(JSON.stringify(OLD)));
   await sync.syncNow();
   assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' stale save then old cloud');
   assert.deepStrictEqual(store.load().checkins, {}, kind + ' stale save checkins');
+}
+
+function openSettings(store) {
+  let pageDef = null;
+  global.Page = (def) => { pageDef = def; };
+  require('../pages/settings/settings.js');
+  const page = Object.assign({}, pageDef, {
+    data: JSON.parse(JSON.stringify(pageDef.data)),
+    setData(patch) { Object.keys(patch).forEach(k => { this.data[k] = patch[k]; }); },
+    syncTheme() {}
+  });
+  global.getCurrentPages = () => [page];
+  page.onShow();
+  return page;
+}
+
+async function directSaveAfterClear(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  const page = openSettings(store);
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' direct save after clear');
+  assert.strictEqual(page.data.s.startDate, '2026-12-23', kind + ' direct save form');
+}
+
+async function echoedInputSave(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  const old = JSON.parse(JSON.stringify(OLD));
+  old.settings.bottlePrice = 200;
+  store.save(old, { settings: true });
+  const page = openSettings(store);
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  // 清空后表单仍是旧值。价格输入框再次带出 200，数值没有改。
+  page.data.s = Object.assign({}, page.data.s, { startDate: '2026-12-22', bottlePrice: 200 });
+  page.numField({ currentTarget: { dataset: { k: 'bottlePrice' } }, detail: { value: '200' } });
+  page.numField({ currentTarget: { dataset: { k: 'degree' } }, detail: { value: '52' } });
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' echoed input must not save old start date');
+  assert.strictEqual(store.load().settings.bottlePrice, 200, kind + ' echoed price kept');
+  assert.strictEqual(page.data.s.startDate, '2026-12-23', kind + ' echoed input form');
+  cloud.set(JSON.parse(JSON.stringify(old)));
+  await sync.syncNow();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' echoed save then old cloud');
+  assert.deepStrictEqual(store.load().checkins, {}, kind + ' echoed save checkins');
+  assert.deepStrictEqual(store.load().cravings, [], kind + ' echoed save cravings');
+}
+
+async function priceEditKeepsToday(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  const page = openSettings(store);
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  page.data.s = Object.assign({}, page.data.s, { startDate: '2026-12-22', bottlePrice: 100 });
+  page.numField({ currentTarget: { dataset: { k: 'bottlePrice' } }, detail: { value: '200' } });
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' price edit keeps today');
+  assert.strictEqual(store.load().settings.bottlePrice, 200, kind + ' price edit kept');
+}
+
+async function explicitStartDateSave(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  const page = openSettings(store);
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  page.dateChange({ detail: { value: '2026-12-20' } });
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-20', kind + ' explicit start date kept');
+}
+
+async function setupStaleConfirm(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  global.wx.switchTab = () => {};
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  await sync.start();
+  await sync.wipe();
+  let pageDef = null;
+  global.Page = (def) => { pageDef = def; };
+  require('../pages/setup/setup.js');
+  const page = Object.assign({}, pageDef, {
+    data: JSON.parse(JSON.stringify(pageDef.data)),
+    setData(patch) { Object.keys(patch).forEach(k => { this.data[k] = patch[k]; }); },
+    syncTheme() {}
+  });
+  page.onLoad();
+  page.data.s = Object.assign({}, page.data.s, { startDate: '2026-12-22', bottlePrice: 200 });
+  now += 1000;
+  page.confirm();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' setup stale confirm');
+}
+
+async function newerCloudStartDate(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  await sync.start();
+  await sync.wipe();
+  now += 1000;
+  const saved = store.load();
+  saved.settings = Object.assign({}, saved.settings, { startDate: '2026-12-23', bottlePrice: 200 });
+  saved.setupDone = true;
+  store.save(saved, { settings: true });
+  const incoming = JSON.parse(JSON.stringify(OLD));
+  incoming.settings.bottlePrice = 200;
+  incoming.settingsUpdatedAt = Date.now() + 5000;
+  incoming.updatedAt = Date.now() + 5000;
+  cloud.set(incoming);
+  await sync.syncNow();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' newer cloud must not restore pre-wipe start date');
+  assert.deepStrictEqual(store.load().checkins, {}, kind + ' newer cloud checkins');
+  assert.deepStrictEqual(store.load().cravings, [], kind + ' newer cloud cravings');
 }
 
 async function pendingWipeKeepsSave() {
@@ -212,6 +367,28 @@ async function pendingWipeKeepsSave() {
   await staleFormSave('old');
   now = new RealDate('2026-12-23T04:16:00Z').getTime();
   await staleFormSave('new');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await directSaveAfterClear('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await directSaveAfterClear('new');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await echoedInputSave('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await echoedInputSave('new');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await priceEditKeepsToday('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await priceEditKeepsToday('new');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await explicitStartDateSave('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await setupStaleConfirm('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await setupStaleConfirm('new');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await newerCloudStartDate('old');
+  now = new RealDate('2026-12-23T04:32:00Z').getTime();
+  await newerCloudStartDate('new');
   now = new RealDate('2026-12-23T04:16:00Z').getTime();
   await pendingWipeKeepsSave();
   console.log('wipe local guard checks passed');

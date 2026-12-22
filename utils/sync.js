@@ -6,6 +6,8 @@ const logic = require('./recordLogic.js');
 const WIPE_KEY = 'jiejiu_pending_wipe';
 const WIPED_AT_KEY = 'jiejiu_wiped_at';
 const EDITED_AFTER_WIPE_KEY = 'jiejiu_edited_after_wipe';
+const PRE_WIPE_START_KEY = 'jiejiu_pre_wipe_start';
+const START_DATE_EDITED_KEY = 'jiejiu_start_date_edited_after_wipe';
 const listeners = [];
 let started = false;
 let timer = null;
@@ -59,6 +61,54 @@ function savedAfterWipe() {
   return !!(d.setupDone && (d.settingsUpdatedAt || 0) > at);
 }
 
+function preWipeStartDate() {
+  try {
+    const s = wx.getStorageSync(PRE_WIPE_START_KEY);
+    return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function setPreWipeStartDate(day) {
+  try {
+    if (day) wx.setStorageSync(PRE_WIPE_START_KEY, day);
+    else wx.removeStorageSync(PRE_WIPE_START_KEY);
+  } catch (e) {}
+}
+
+function startDateEditedAfterWipe() {
+  try { return !!wx.getStorageSync(START_DATE_EDITED_KEY); } catch (e) { return false; }
+}
+
+function setStartDateEditedAfterWipe(on) {
+  try {
+    if (on) wx.setStorageSync(START_DATE_EDITED_KEY, 1);
+    else wx.removeStorageSync(START_DATE_EDITED_KEY);
+  } catch (e) {}
+}
+
+function markStartDateEdited() {
+  if (wipedAt()) setStartDateEditedAfterWipe(true);
+}
+
+function keptStartDate() {
+  const localDate = store.load().settings.startDate;
+  const blocked = preWipeStartDate();
+  const today = store.todayStr();
+  if (localDate && localDate !== blocked) return localDate;
+  return today;
+}
+
+// 清空后，只有用户自己改过起始日，才采用表单里的日期。
+// 输入事件有没有触发，都不能把清空前的起始日写回去。
+function settingsAfterWipe(form) {
+  const s = Object.assign({}, form && typeof form === 'object' ? form : {});
+  if (!wipedAt() || startDateEditedAfterWipe()) return s;
+  s.startDate = keptStartDate();
+  return s;
+}
+
 function stripPreWipe(doc) {
   const at = wipedAt();
   const clean = logic.sanitizeDoc(doc);
@@ -68,6 +118,11 @@ function stripPreWipe(doc) {
     clean.settings = local.settings;
     clean.settingsUpdatedAt = local.settingsUpdatedAt || 0;
     clean.setupDone = !!local.setupDone;
+  } else if (!startDateEditedAfterWipe()) {
+    const blocked = preWipeStartDate();
+    if (blocked && clean.settings && clean.settings.startDate === blocked) {
+      clean.settings = Object.assign({}, clean.settings, { startDate: keptStartDate() });
+    }
   }
   const checkins = {};
   Object.keys(clean.checkins || {}).forEach(day => {
@@ -231,8 +286,11 @@ function start() {
 function wipe() {
   epoch += 1;
   const writesAtStart = localWriteSerial;
+  const before = store.load();
+  setPreWipeStartDate(before.settings && before.settings.startDate);
   setWipedAt(Date.now());
   setEditedAfterWipe(false);
+  setStartDateEditedAfterWipe(false);
   setPendingWipe(true);
   clearLocalRecords();
   notify();
@@ -251,5 +309,6 @@ function wipe() {
 }
 
 module.exports = {
-  start, syncNow, schedulePush, wipe, onApplied, cloudReady, pendingWipe, wipedAt, editedAfterWipe, setEditedAfterWipe
+  start, syncNow, schedulePush, wipe, onApplied, cloudReady, pendingWipe, wipedAt,
+  editedAfterWipe, setEditedAfterWipe, markStartDateEdited, settingsAfterWipe, startDateEditedAfterWipe
 };
