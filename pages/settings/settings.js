@@ -32,6 +32,7 @@ Page({
     const d = store.load(); d.settings = s; d.setupDone = true;
     if (!store.save(d, { settings: true })) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.showToast({ title: '已保存' });
+    wx.switchTab({ url: '/pages/index/index' });
   },
   exportData() {
     const d = store.load();

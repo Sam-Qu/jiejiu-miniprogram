@@ -76,6 +76,7 @@ function bind(storage, cloud) {
     removeStorageSync(k) { delete storage[k]; },
     showToast() {},
     showModal(opts) { opts.success({ confirm: true }); },
+    switchTab() {},
     cloud: { callFunction(opts) { cloud.handle(opts); } }
   };
   global.getApp = () => ({ globalData: { theme: 'light' }, setTheme() {} });

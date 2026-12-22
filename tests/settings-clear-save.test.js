@@ -24,6 +24,7 @@ global.wx = {
   removeStorageSync(k) { delete storage[k]; },
   showToast() {},
   showModal(opts) { opts.success({ confirm: true }); },
+  switchTab() {},
   cloud: { callFunction(opts) { delayed.push(opts); } }
 };
 global.getApp = () => ({ globalData: { theme: 'light' }, setTheme() {} });
