@@ -114,11 +114,68 @@ assert.ok(Math.abs(page.data.transSecs - 2) < 0.001, 'resume transition should u
 assert.strictEqual(timeouts.length, 1);
 assert.strictEqual(timeouts[0].ms, 2000, 'resume must continue the leftover 2s, not restart 4s');
 
-flush(1999);
+flush(1000);
+assert.strictEqual(page.data.phase, '吸气');
+const firstFrozen = 1.175;
+page.onHide();
+assert.strictEqual(page.data.transSecs, 0);
+assert.ok(page.data.scale > firstFrozen + 0.02, 'second pause must keep moving toward the inhale target');
+assert.ok(page.data.scale < 1.35);
+assert.strictEqual(timeouts.length, 0);
+const secondFrozen = page.data.scale;
+const remainBeforeSecondAway = page.data.remain;
+flush(5000);
+assert.strictEqual(page.data.remain, remainBeforeSecondAway, 'second absence must not count down');
+page.onShow();
+assert.strictEqual(page.data.phase, '吸气');
+assert.strictEqual(page.data.scale, 1.35);
+assert.ok(Math.abs(page.data.transSecs - 1) < 0.001);
+assert.strictEqual(timeouts[0].ms, 1000, 'second resume must keep the leftover 1s');
+flush(999);
 assert.strictEqual(page.data.phase, '吸气');
 flush(1);
 assert.strictEqual(page.data.phase, '屏息');
 assert.strictEqual(timeouts[0].ms, 4000);
+assert.ok(secondFrozen > firstFrozen);
+
+function pauseTwice(page, phaseName, firstMs, secondMs, moving) {
+  assert.strictEqual(page.data.phase, phaseName);
+  flush(firstMs);
+  page.onHide();
+  const first = page.data.scale;
+  flush(3000);
+  page.onShow();
+  assert.strictEqual(page.data.phase, phaseName);
+  flush(secondMs);
+  page.onHide();
+  const second = page.data.scale;
+  if (moving === 'shrink') assert.ok(second < first - 0.01, phaseName + ' second pause should keep shrinking');
+  else assert.ok(Math.abs(second - first) < 0.001, phaseName + ' hold should stay at the same size');
+  assert.ok(timeouts.length === 0);
+  page.onShow();
+  return second;
+}
+
+timeouts.length = 0;
+intervals.length = 0;
+const holdPage = makePage();
+holdPage.start();
+flush(4000);
+assert.strictEqual(holdPage.data.phase, '屏息');
+pauseTwice(holdPage, '屏息', 1500, 1000, 'hold');
+assert.ok(Math.abs(holdPage.data.transSecs - 1.5) < 0.001);
+assert.strictEqual(timeouts[0].ms, 1500);
+
+timeouts.length = 0;
+intervals.length = 0;
+const exhalePage = makePage();
+exhalePage.start();
+flush(8000);
+assert.strictEqual(exhalePage.data.phase, '呼气');
+pauseTwice(exhalePage, '呼气', 2000, 1000, 'shrink');
+assert.ok(exhalePage.data.scale === 1);
+assert.ok(Math.abs(exhalePage.data.transSecs - 3) < 0.001);
+assert.strictEqual(timeouts[0].ms, 3000);
 
 timeouts.length = 0;
 intervals.length = 0;

@@ -93,7 +93,7 @@ Page({
     this._phaseRemainMs = left;
     const i = this._phaseIndex || 0;
     const p = PHASES[i % PHASES.length];
-    const from = phaseStartScale(i);
+    const from = typeof this._phaseFromScale === 'number' ? this._phaseFromScale : phaseStartScale(i);
     const progress = total ? Math.min(1, elapsed / total) : 1;
     const scale = from + (p.scale - from) * easeInOut(progress);
     // 页面隐藏后过渡可能停住，也可能被清掉。先把圈子冻在离开时的大小，回来再按剩余时间接着走。
@@ -107,6 +107,7 @@ Page({
       return;
     }
     const p = PHASES[i % PHASES.length];
+    this._phaseFromScale = this.data.scale;
     this._phaseDurationMs = left;
     this._phaseStartedAt = Date.now();
     this.setData({ phase: p.name, scale: p.scale, transSecs: left / 1000 });
@@ -126,6 +127,7 @@ Page({
     if (!this.data.running) return;
     this._phaseIndex = i;
     const p = PHASES[i % PHASES.length];
+    this._phaseFromScale = this.data.scale;
     this._phaseDurationMs = p.secs * 1000;
     this._phaseRemainMs = this._phaseDurationMs;
     this._phaseStartedAt = Date.now();
