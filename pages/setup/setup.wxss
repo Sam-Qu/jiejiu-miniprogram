@@ -9,7 +9,18 @@
 .mode.on { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .grid2 { display: flex; flex-wrap: wrap; gap: 16rpx; }
 .grid2 > view { width: calc(50% - 8rpx); }
-.main-btn { margin-top: 36rpx; height: 96rpx; line-height: 96rpx; font-size: 34rpx; }
+.main-btn {
+  margin-top: 36rpx;
+  height: 96rpx;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.main-btn::after { border: none; }
 .bottom-space { height: 40rpx; }
 .privacy-link { margin-top: 24rpx; text-decoration: underline; }
 .presets { flex-wrap: wrap; }
