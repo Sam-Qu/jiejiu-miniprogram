@@ -30,6 +30,8 @@ assert.ok(setupWxml.indexOf('>就这样，开始</button>') >= 0);
 assert.ok(recordsWxml.indexOf('>记一次想喝</button>') >= 0);
 assert.ok(recordsWxml.indexOf('>保存</button>') >= 0);
 assert.ok(achieveWxml.indexOf('>生成海报</button>') >= 0);
+assert.ok(achieveWxml.indexOf('>分享给朋友</button>') >= 0);
+assert.ok(achieveWxml.indexOf('>保存到相册</button>') >= 0);
 
 function ruleBody(css, selector) {
   const re = new RegExp(selector.replace('.', '\\.') + '\\s*\\{([^}]+)\\}');

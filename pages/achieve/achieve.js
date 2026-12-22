@@ -56,6 +56,23 @@ Page({
       }
     });
   },
+  sharePoster() {
+    if (!this.data.posterPath) return;
+    if (typeof wx.showShareImageMenu !== 'function') {
+      wx.showToast({ title: '当前微信版本不能直接发送海报', icon: 'none' });
+      return;
+    }
+    // 发出去的是这张海报图片，不带小程序入口，也不改成转发首页。
+    wx.showShareImageMenu({
+      path: this.data.posterPath,
+      needShowEntrance: false,
+      fail: err => {
+        const msg = (err && err.errMsg) || '';
+        if (msg.indexOf('cancel') >= 0) return;
+        wx.showToast({ title: '海报发送失败，请稍后重试', icon: 'none' });
+      }
+    });
+  },
   savePoster() {
     if (!this.data.posterPath) return;
     privacy.ensureAlbum().then(ok => {
