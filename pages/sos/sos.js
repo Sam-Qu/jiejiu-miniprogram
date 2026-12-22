@@ -25,6 +25,25 @@ function ringDeg(remain, total) {
   const left = Math.max(0, Math.min(span, remain || 0));
   return Math.round(left / span * 360);
 }
+function bezier(t, a, b) {
+  return 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+}
+function easeInOut(x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const dx = bezier(t, 0.42, 0.58) - x;
+    const d = 3 * 0.42 * (1 - t) * (1 - t) + 6 * (0.58 - 0.42) * (1 - t) * t + 3 * (1 - 0.58) * t * t;
+    if (Math.abs(dx) < 1e-5 || !d) break;
+    t -= dx / d;
+  }
+  return bezier(t, 0, 1);
+}
+function phaseStartScale(i) {
+  if (!i) return 1;
+  return PHASES[(i - 1) % PHASES.length].scale;
+}
 Page({
   behaviors: [themeBehavior],
   data: { running: false, phase: '准备好了\n就开始', scale: 1, transSecs: 0, durationMin: DEFAULT_MIN, sessionSecs: 600, durations: DURATIONS, remain: 600, remainText: '10:00', ringDeg: 360,
@@ -39,11 +58,12 @@ Page({
     this.setData({ reason: d.settings.reason, dayNumber: store.stats(d).dayNumber });
     if (this._paused && this.data.running) {
       this._paused = false;
-      this.resumeTimers();
+      this.resumeTimers(true);
     }
   },
   onHide() {
     if (this.data.running) {
+      this.pauseBreath();
       this.stopAll();
       this._paused = true;
     } else {
@@ -64,11 +84,38 @@ Page({
     this._paused = false;
     const secs = this.data.sessionSecs;
     this.setData({ running: true, done: false, remain: secs, remainText: timeText(secs), ringDeg: 360 });
-    this.resumeTimers();
+    this.resumeTimers(false);
   },
-  resumeTimers() {
+  pauseBreath() {
+    const total = this._phaseDurationMs || 0;
+    const elapsed = this._phaseStartedAt ? Math.max(0, Date.now() - this._phaseStartedAt) : 0;
+    const left = Math.max(0, total - elapsed);
+    this._phaseRemainMs = left;
+    const i = this._phaseIndex || 0;
+    const p = PHASES[i % PHASES.length];
+    const from = phaseStartScale(i);
+    const progress = total ? Math.min(1, elapsed / total) : 1;
+    const scale = from + (p.scale - from) * easeInOut(progress);
+    // 页面隐藏后过渡可能停住，也可能被清掉。先把圈子冻在离开时的大小，回来再按剩余时间接着走。
+    this.setData({ scale: scale, transSecs: 0 });
+  },
+  resumeBreath() {
+    const i = this._phaseIndex || 0;
+    const left = this._phaseRemainMs || 0;
+    if (left <= 0) {
+      this.runPhase(i + 1);
+      return;
+    }
+    const p = PHASES[i % PHASES.length];
+    this._phaseDurationMs = left;
+    this._phaseStartedAt = Date.now();
+    this.setData({ phase: p.name, scale: p.scale, transSecs: left / 1000 });
+    this.breathTimer = setTimeout(() => this.runPhase(i + 1), left);
+  },
+  resumeTimers(continuing) {
     this.stopAll();
-    this.runPhase(this._phaseIndex || 0);
+    if (continuing) this.resumeBreath();
+    else this.runPhase(this._phaseIndex || 0);
     this.countTimer = setInterval(() => {
       const r = this.data.remain - 1;
       if (r <= 0) { this.finish(true); return; }
@@ -79,8 +126,11 @@ Page({
     if (!this.data.running) return;
     this._phaseIndex = i;
     const p = PHASES[i % PHASES.length];
+    this._phaseDurationMs = p.secs * 1000;
+    this._phaseRemainMs = this._phaseDurationMs;
+    this._phaseStartedAt = Date.now();
     this.setData({ phase: p.name, scale: p.scale, transSecs: p.secs });
-    this.breathTimer = setTimeout(() => this.runPhase(i + 1), p.secs * 1000);
+    this.breathTimer = setTimeout(() => this.runPhase(i + 1), this._phaseDurationMs);
   },
   finish(completed) {
     this.stopAll();
