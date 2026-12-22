@@ -119,9 +119,13 @@ function stripPreWipe(doc) {
     clean.settingsUpdatedAt = local.settingsUpdatedAt || 0;
     clean.setupDone = !!local.setupDone;
   } else if (!startDateEditedAfterWipe()) {
-    const blocked = preWipeStartDate();
-    if (blocked && clean.settings && clean.settings.startDate === blocked) {
-      clean.settings = Object.assign({}, clean.settings, { startDate: keptStartDate() });
+    // 不能只看回来的起始日是否等于当前记下的日期。
+    // 第二次清空可能把记下的日期改掉，旧记录仍可能带着更新的时间戳回来。
+    const kept = keptStartDate();
+    if (!clean.settings || clean.settings.startDate !== kept) {
+      clean.settings = local.settings;
+      clean.settingsUpdatedAt = local.settingsUpdatedAt || 0;
+      clean.setupDone = !!local.setupDone;
     }
   }
   const checkins = {};
@@ -287,7 +291,10 @@ function wipe() {
   epoch += 1;
   const writesAtStart = localWriteSerial;
   const before = store.load();
-  setPreWipeStartDate(before.settings && before.settings.startDate);
+  // 清空后、用户还没重新保存起始日前，再次清空不能把先前记下的日期改成当天。
+  if (!(wipedAt() && preWipeStartDate() && !savedAfterWipe())) {
+    setPreWipeStartDate(before.settings && before.settings.startDate);
+  }
   setWipedAt(Date.now());
   setEditedAfterWipe(false);
   setStartDateEditedAfterWipe(false);

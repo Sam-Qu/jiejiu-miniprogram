@@ -15,9 +15,12 @@ Page({
   numField(e) { const s = this.data.s; s[e.currentTarget.dataset.k] = parseFloat(e.detail.value) || 0; this.setData({ s }); this.markEdited(); },
   liangField(e) { const liang = parseFloat(e.detail.value) || 0; const s = this.data.s; s.dailyMl = Math.round(liang * 50); this.setData({ s, liang }); this.markEdited(); },
   dateChange(e) {
-    const s = this.data.s; s.startDate = e.detail.value; this.setData({ s });
+    const next = e.detail.value;
+    const prev = this.data.s && this.data.s.startDate;
+    const s = this.data.s; s.startDate = next; this.setData({ s });
     this.markEdited();
-    sync.markStartDateEdited();
+    // 打开选择器后直接确定，日期没变也会触发 change。只有日期真的变了，才算用户改过起始日。
+    if (next && next !== prev) sync.markStartDateEdited();
   },
   pickMode(e) { const s = this.data.s; s.mode = e.currentTarget.dataset.m; this.setData({ s }); this.markEdited(); },
   save() {

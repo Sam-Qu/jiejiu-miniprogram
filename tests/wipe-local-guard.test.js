@@ -331,6 +331,62 @@ async function newerCloudStartDate(kind) {
   assert.deepStrictEqual(store.load().cravings, [], kind + ' newer cloud cravings');
 }
 
+async function secondWipeKeepsOriginalStart(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  const old = JSON.parse(JSON.stringify(OLD));
+  old.settings.bottlePrice = 200;
+  store.save(old, { settings: true });
+  await sync.start();
+  await sync.wipe();
+  assert.strictEqual(storage.jiejiu_pre_wipe_start, '2026-12-22', kind + ' first wipe records original start');
+  now += 1000;
+  await sync.wipe();
+  assert.strictEqual(storage.jiejiu_pre_wipe_start, '2026-12-22', kind + ' second wipe must keep original start');
+  now += 1000;
+  const saved = store.load();
+  saved.settings = Object.assign({}, saved.settings, { startDate: '2026-12-23', bottlePrice: 0 });
+  saved.setupDone = true;
+  store.save(saved, { settings: true });
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' save after second wipe');
+  const incoming = JSON.parse(JSON.stringify(old));
+  incoming.settingsUpdatedAt = Date.now() + 5000;
+  incoming.updatedAt = Date.now() + 5000;
+  cloud.set(incoming);
+  await sync.syncNow();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' newer cloud after second wipe');
+  assert.deepStrictEqual(store.load().checkins, {}, kind + ' second wipe checkins');
+  assert.deepStrictEqual(store.load().cravings, [], kind + ' second wipe cravings');
+}
+
+async function unchangedDateChangeSave(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  const old = JSON.parse(JSON.stringify(OLD));
+  old.settings.bottlePrice = 200;
+  store.save(old, { settings: true });
+  const page = openSettings(store);
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  // 清空后表单仍显示 22 日。选择器确认时带回同一个 22 日，用户没有改起始日。
+  page.data.s = Object.assign({}, page.data.s, { startDate: '2026-12-22', bottlePrice: 200 });
+  page.dateChange({ detail: { value: '2026-12-22' } });
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' unchanged date change must not save 22');
+  assert.strictEqual(page.data.s.startDate, '2026-12-23', kind + ' unchanged date change form');
+}
+
 async function pendingWipeKeepsSave() {
   const storage = {};
   let failWipe = true;
@@ -389,6 +445,14 @@ async function pendingWipeKeepsSave() {
   await newerCloudStartDate('old');
   now = new RealDate('2026-12-23T04:32:00Z').getTime();
   await newerCloudStartDate('new');
+  now = new RealDate('2026-12-23T04:40:00Z').getTime();
+  await secondWipeKeepsOriginalStart('old');
+  now = new RealDate('2026-12-23T04:40:00Z').getTime();
+  await secondWipeKeepsOriginalStart('new');
+  now = new RealDate('2026-12-23T04:40:00Z').getTime();
+  await unchangedDateChangeSave('old');
+  now = new RealDate('2026-12-23T04:40:00Z').getTime();
+  await unchangedDateChangeSave('new');
   now = new RealDate('2026-12-23T04:16:00Z').getTime();
   await pendingWipeKeepsSave();
   console.log('wipe local guard checks passed');

@@ -35,8 +35,10 @@ Page({
     s.dailyMl = Math.round(liang * 50); this.setData({ s, liang });
   },
   dateChange(e) {
-    const s = this.data.s; s.startDate = e.detail.value; this.setData({ s });
-    sync.markStartDateEdited();
+    const next = e.detail.value;
+    const prev = this.data.s && this.data.s.startDate;
+    const s = this.data.s; s.startDate = next; this.setData({ s });
+    if (next && next !== prev) sync.markStartDateEdited();
   },
   pickWine(e) {
     const presets = [
