@@ -9,6 +9,7 @@ let started = false;
 let timer = null;
 let inflight = null;
 let epoch = 0;
+let localWriteSerial = 0;
 
 function cloudReady() {
   return typeof wx !== 'undefined' && wx.cloud && typeof wx.cloud.callFunction === 'function';
@@ -167,12 +168,16 @@ function schedulePush() {
 function start() {
   if (started) return syncNow();
   started = true;
-  store.setAfterSaveHook(schedulePush);
+  store.setAfterSaveHook(() => {
+    localWriteSerial += 1;
+    schedulePush();
+  });
   return syncNow();
 }
 
 function wipe() {
   epoch += 1;
+  const writesAtStart = localWriteSerial;
   setPendingWipe(true);
   clearLocalRecords();
   notify();
@@ -181,7 +186,8 @@ function wipe() {
     const result = await wipeCloud();
     if (result && result.ok) {
       setPendingWipe(false);
-      clearLocalRecords();
+      // 清空还没结束时如果已经重新保存，不能再把这次保存删掉。
+      if (localWriteSerial === writesAtStart) clearLocalRecords();
     }
     notify();
     refreshCurrentPage();
