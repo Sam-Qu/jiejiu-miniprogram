@@ -32,7 +32,6 @@ Page({
       success: res => {
         if (!res.confirm) return;
         Promise.resolve(sync.wipe()).catch(() => {}).then(() => {
-          try { wx.removeStorageSync(store.KEY); } catch (e) {}
           wx.showToast({ title: '已清空', icon: 'none' });
           this.onShow();
         });

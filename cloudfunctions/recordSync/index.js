@@ -36,6 +36,8 @@ exports.main = async (event) => {
   try {
     if (action === 'wipe') {
       try { await db.collection(COLLECTION).doc(openid).remove(); } catch (e) {}
+      const left = await readUser(openid);
+      if (left) return { ok: false, error: '云端清空失败' };
       return { ok: true, wiped: true };
     }
 

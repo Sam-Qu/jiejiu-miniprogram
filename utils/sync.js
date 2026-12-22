@@ -8,6 +8,7 @@ const listeners = [];
 let started = false;
 let timer = null;
 let inflight = null;
+let epoch = 0;
 
 function cloudReady() {
   return typeof wx !== 'undefined' && wx.cloud && typeof wx.cloud.callFunction === 'function';
@@ -115,15 +116,33 @@ function runExclusive(task) {
   return inflight;
 }
 
+function clearLocalRecords() {
+  try { wx.removeStorageSync(store.KEY); } catch (e) {}
+}
+
+async function wipeCloud() {
+  const wiped = await callSync({ action: 'wipe' });
+  if (!(wiped && wiped.ok)) return wiped || { ok: false, error: 'wipe-failed' };
+  const pulled = await callSync({ action: 'pull' });
+  if (pulled && pulled.ok && pulled.data && logic.hasUserData(pulled.data)) {
+    return { ok: false, error: 'cloud-still-has-data' };
+  }
+  return wiped;
+}
+
 function syncNow() {
   return runExclusive(async () => {
+    const startedEpoch = epoch;
     if (pendingWipe()) {
-      const wiped = await callSync({ action: 'wipe' });
+      const wiped = await wipeCloud();
       if (!(wiped && wiped.ok)) return wiped;
+      if (startedEpoch !== epoch) return wiped;
       setPendingWipe(false);
+      clearLocalRecords();
       if (!logic.hasUserData(localPayload())) return wiped;
     }
     const result = await callSync({ action: 'sync', payload: localPayload() });
+    if (startedEpoch !== epoch || pendingWipe()) return result || { ok: false, error: 'stale-sync' };
     if (result && result.ok && result.data) applyRemote(result.data);
     return result || { ok: false, error: 'sync-failed' };
   });
@@ -144,11 +163,22 @@ function start() {
   return syncNow();
 }
 
-async function wipe() {
+function wipe() {
+  epoch += 1;
   setPendingWipe(true);
-  const result = await callSync({ action: 'wipe' });
-  if (result && result.ok) setPendingWipe(false);
-  return result || { ok: false };
+  clearLocalRecords();
+  notify();
+  refreshCurrentPage();
+  return runExclusive(async () => {
+    const result = await wipeCloud();
+    if (result && result.ok) {
+      setPendingWipe(false);
+      clearLocalRecords();
+    }
+    notify();
+    refreshCurrentPage();
+    return result || { ok: false };
+  });
 }
 
 module.exports = {
