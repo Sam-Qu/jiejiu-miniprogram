@@ -105,15 +105,16 @@ function callSync(data) {
 }
 
 function runExclusive(task) {
-  if (inflight) return inflight.then(() => task(), () => task());
-  inflight = Promise.resolve().then(task).then(result => {
-    inflight = null;
+  const run = () => Promise.resolve().then(task);
+  const next = (inflight || Promise.resolve()).then(run, run).then(result => {
+    if (inflight === next) inflight = null;
     return result;
   }, err => {
-    inflight = null;
+    if (inflight === next) inflight = null;
     return { ok: false, error: (err && err.message) || 'sync-failed' };
   });
-  return inflight;
+  inflight = next;
+  return next;
 }
 
 function clearLocalRecords() {
@@ -124,7 +125,8 @@ async function wipeCloud() {
   const wiped = await callSync({ action: 'wipe' });
   if (!(wiped && wiped.ok)) return wiped || { ok: false, error: 'wipe-failed' };
   const pulled = await callSync({ action: 'pull' });
-  if (pulled && pulled.ok && pulled.data && logic.hasUserData(pulled.data)) {
+  if (!(pulled && pulled.ok)) return pulled || { ok: false, error: 'pull-failed' };
+  if (pulled.data && logic.hasUserData(pulled.data)) {
     return { ok: false, error: 'cloud-still-has-data' };
   }
   return wiped;
@@ -143,6 +145,12 @@ function syncNow() {
     }
     const result = await callSync({ action: 'sync', payload: localPayload() });
     if (startedEpoch !== epoch || pendingWipe()) return result || { ok: false, error: 'stale-sync' };
+    if (result && result.ok && result.wiped) {
+      clearLocalRecords();
+      notify();
+      refreshCurrentPage();
+      return result;
+    }
     if (result && result.ok && result.data) applyRemote(result.data);
     return result || { ok: false, error: 'sync-failed' };
   });
