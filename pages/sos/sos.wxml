@@ -9,7 +9,7 @@
   <view class="count">{{remainText}}</view>
 
   <button wx:if="{{!running && !done}}" class="btn-gold main-btn start-btn" bindtap="start">开始呼吸 · 10 分钟</button>
-  <button wx:if="{{running}}" class="btn-ghost main-btn" bindtap="stopEarly">我好些了，结束</button>
+  <button wx:if="{{running}}" class="btn-ghost main-btn stop-btn" bindtap="stopEarly">我好些了，结束</button>
 
   <view wx:if="{{done}}" class="card">
     <view class="card-title">记录这次渴望</view>

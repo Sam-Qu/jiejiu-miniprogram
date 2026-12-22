@@ -21,6 +21,8 @@ assert.ok(homeWxml.indexOf('>保存打卡</button>') >= 0);
 assert.ok(sosWxml.indexOf('>开始呼吸 · 10 分钟</button>') >= 0);
 assert.ok(sosWxml.indexOf('>保存记录</button>') >= 0);
 assert.ok(sosWxml.indexOf('start-btn') >= 0);
+assert.ok(sosWxml.indexOf('>我好些了，结束</button>') >= 0);
+assert.ok(sosWxml.indexOf('stop-btn') >= 0);
 assert.ok(settingsWxml.indexOf('>保存设置</button>') >= 0);
 assert.ok(setupWxml.indexOf('>就这样，开始</button>') >= 0);
 assert.ok(recordsWxml.indexOf('>记一次想喝</button>') >= 0);
@@ -37,6 +39,7 @@ function ruleBody(css, selector) {
 [
   [homeWxss, '.checkin'],
   [sosWxss, '.start-btn'],
+  [sosWxss, '.stop-btn'],
   [settingsWxss, '.main-btn'],
   [setupWxss, '.main-btn']
 ].forEach(([css, sel]) => {
@@ -53,6 +56,8 @@ assert.ok(setupWxss.indexOf('height: 96rpx') >= 0);
 assert.ok(appWxss.indexOf('--bg: #F4F8F6') >= 0);
 assert.ok(appWxss.indexOf('--primary: #2F9E86') >= 0);
 assert.ok(appWxss.indexOf('.btn-gold { background: var(--primary); color: var(--on-primary);') >= 0);
+assert.ok(appWxss.indexOf('.btn-ghost { background: transparent; border: 2rpx solid var(--line); color: var(--text-sub);') >= 0);
+assert.ok(sosWxss.indexOf('height: 96rpx') >= 0);
 assert.strictEqual(appJson.style, 'v2');
 assert.ok(fs.readFileSync(path.join(root, 'utils/sync.js'), 'utf8').indexOf("name: 'recordSync'") >= 0);
 
