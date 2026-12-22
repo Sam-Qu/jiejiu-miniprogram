@@ -33,7 +33,9 @@ assert.ok(appWxss.indexOf('--primary: #4FC3A8') >= 0);
 assert.ok(appWxss.indexOf('--on-primary: #0F1A1C') >= 0);
 assert.ok(appWxss.indexOf('.btn-ghost { background: transparent; border: 2rpx solid var(--line); color: var(--text-sub);') >= 0);
 
-assert.ok(settingsWxml.indexOf('class="btn-ghost" bindtap="exportData"') >= 0);
+assert.ok(settingsWxml.indexOf('导出数据') < 0);
+assert.ok(settingsWxml.indexOf('bindtap="exportData"') < 0);
+assert.ok(settingsWxml.indexOf('bindtap="resetAll"') >= 0);
 assert.ok(achieveWxml.indexOf('class="btn-ghost" style="margin-top:16rpx;" bindtap="savePoster"') >= 0);
 assert.ok(privacyWxml.indexOf('class="btn-ghost"') >= 0);
 assert.ok(fs.readFileSync(path.join(root, 'utils/sync.js'), 'utf8').indexOf("name: 'recordSync'") >= 0);

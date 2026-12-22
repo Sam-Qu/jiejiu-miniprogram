@@ -28,7 +28,7 @@ const sosJs = fs.readFileSync(path.join(root, 'pages/sos/sos.js'), 'utf8');
 const settingsJs = fs.readFileSync(path.join(root, 'pages/settings/settings.js'), 'utf8');
 assert.ok(sosJs.indexOf('privacy.copyText') >= 0);
 assert.ok(sosJs.indexOf('requirePrivacy().then') < 0);
-assert.ok(settingsJs.indexOf('privacy.copyText') >= 0);
+assert.ok(settingsJs.indexOf('exportData') < 0);
 assert.ok(settingsJs.indexOf('requirePrivacy().then') < 0);
 assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('拒酒话') >= 0);
 assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('不会要求你点登录') >= 0);

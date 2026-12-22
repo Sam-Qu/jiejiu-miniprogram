@@ -34,11 +34,6 @@ Page({
     wx.showToast({ title: '已保存' });
     wx.switchTab({ url: '/pages/index/index' });
   },
-  exportData() {
-    const d = store.load();
-    // 与拒酒复制相同：必须在点击回调里同步写入剪贴板。
-    privacy.copyText(JSON.stringify(d, null, 2), '数据已复制到剪贴板', '复制失败，请稍后重试');
-  },
   resetAll() {
     wx.showModal({ title: '清空全部数据？', content: '打卡、渴望记录和设置都会删掉。如果已经同步到云端，云端这份也会一起删掉。', confirmText: '清空',
       success: res => {
