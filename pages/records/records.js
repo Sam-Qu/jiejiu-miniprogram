@@ -41,6 +41,7 @@ Page({
     const st = store.stats(d);
     this.setData({ cells, cravings, hours, peakHour: peakN ? peakHour : -1, soberPct: st.soberPct, drankDays: st.drankDays, soberDays: st.soberDays, dayNumber: st.dayNumber });
   },
+  onCloudData() { this.refresh(); },
   prevMonth() { let { year, month } = this.data; month--; if (month < 1) { month = 12; year--; } this.setData({ year, month }, () => this.refresh()); },
   nextMonth() { let { year, month } = this.data; month++; if (month > 12) { month = 1; year++; } this.setData({ year, month }, () => this.refresh()); },
   openAdd() { const n=new Date(); const t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); const today=store.todayStr(); this.setData({ showAdd: true, date: today, maxDate: today, time: t, intensity: 5, scene: '', drank: false }); },

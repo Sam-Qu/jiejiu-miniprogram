@@ -1,0 +1,156 @@
+// 无感登录 + 云同步：不弹登录、不取头像昵称。云函数用微信 OPENID 识别用户。
+// 云开发失败时只记日志，本地记录继续可用。
+const store = require('./store.js');
+const logic = require('./recordLogic.js');
+
+const WIPE_KEY = 'jiejiu_pending_wipe';
+const listeners = [];
+let started = false;
+let timer = null;
+let inflight = null;
+
+function cloudReady() {
+  return typeof wx !== 'undefined' && wx.cloud && typeof wx.cloud.callFunction === 'function';
+}
+
+function pendingWipe() {
+  try { return !!wx.getStorageSync(WIPE_KEY); } catch (e) { return false; }
+}
+
+function setPendingWipe(on) {
+  try {
+    if (on) wx.setStorageSync(WIPE_KEY, 1);
+    else wx.removeStorageSync(WIPE_KEY);
+  } catch (e) {}
+}
+
+function onApplied(fn) {
+  if (typeof fn === 'function') listeners.push(fn);
+  return function off() {
+    const i = listeners.indexOf(fn);
+    if (i >= 0) listeners.splice(i, 1);
+  };
+}
+
+function notify() {
+  listeners.slice().forEach(fn => {
+    try { fn(); } catch (e) {}
+  });
+}
+
+function currentTheme() {
+  try {
+    const t = wx.getStorageSync('theme');
+    return t === 'dark' || t === 'light' ? t : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function localPayload() {
+  const d = store.load();
+  return logic.sanitizeDoc({
+    settings: d.settings,
+    checkins: d.checkins,
+    cravings: d.cravings,
+    setupDone: d.setupDone,
+    updatedAt: d.updatedAt,
+    settingsUpdatedAt: d.settingsUpdatedAt,
+    deletedCravings: d.deletedCravings,
+    theme: currentTheme()
+  });
+}
+
+function applyRemote(payload) {
+  if (!payload || typeof payload !== 'object') return false;
+  const doc = logic.sanitizeDoc(payload);
+  store.replaceFromCloud(doc);
+  if (doc.theme) {
+    try {
+      const app = typeof getApp === 'function' ? getApp() : null;
+      if (app && typeof app.setTheme === 'function') app.setTheme(doc.theme, { silent: true });
+      else wx.setStorageSync('theme', doc.theme);
+    } catch (e) {}
+  }
+  notify();
+  refreshCurrentPage();
+  return true;
+}
+
+function refreshCurrentPage() {
+  try {
+    const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [];
+    const page = pages && pages[pages.length - 1];
+    if (!page) return;
+    if (typeof page.onCloudData === 'function') page.onCloudData();
+    else if (typeof page.refresh === 'function') page.refresh();
+  } catch (e) {}
+}
+
+function callSync(data) {
+  return new Promise(resolve => {
+    if (!cloudReady()) return resolve({ ok: false, error: 'cloud-unavailable' });
+    try {
+      wx.cloud.callFunction({
+        name: 'sync',
+        data: data,
+        success: res => resolve((res && res.result) || { ok: false, error: 'empty-result' }),
+        fail: err => resolve({ ok: false, error: (err && err.errMsg) || 'call-failed' })
+      });
+    } catch (e) {
+      resolve({ ok: false, error: 'call-failed' });
+    }
+  });
+}
+
+function runExclusive(task) {
+  if (inflight) return inflight.then(() => task(), () => task());
+  inflight = Promise.resolve().then(task).then(result => {
+    inflight = null;
+    return result;
+  }, err => {
+    inflight = null;
+    return { ok: false, error: (err && err.message) || 'sync-failed' };
+  });
+  return inflight;
+}
+
+function syncNow() {
+  return runExclusive(async () => {
+    if (pendingWipe()) {
+      const wiped = await callSync({ action: 'wipe' });
+      if (!(wiped && wiped.ok)) return wiped;
+      setPendingWipe(false);
+      if (!logic.hasUserData(localPayload())) return wiped;
+    }
+    const result = await callSync({ action: 'sync', payload: localPayload() });
+    if (result && result.ok && result.data) applyRemote(result.data);
+    return result || { ok: false, error: 'sync-failed' };
+  });
+}
+
+function schedulePush() {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = null;
+    syncNow();
+  }, 400);
+}
+
+function start() {
+  if (started) return syncNow();
+  started = true;
+  store.setAfterSaveHook(schedulePush);
+  return syncNow();
+}
+
+async function wipe() {
+  setPendingWipe(true);
+  const result = await callSync({ action: 'wipe' });
+  if (result && result.ok) setPendingWipe(false);
+  return result || { ok: false };
+}
+
+module.exports = {
+  start, syncNow, schedulePush, wipe, onApplied, cloudReady, pendingWipe
+};

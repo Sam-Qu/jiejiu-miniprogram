@@ -13,6 +13,7 @@ Page({
     const recovery = store.RECOVERY.map(r => Object.assign({}, r, { reached: elapsedHours >= r.hours }));
     this.setData({ badges, recovery, dayNumber: st.dayNumber, money: st.moneySaved.toFixed(0), soberPct: st.soberPct });
   },
+  onCloudData() { this.onShow(); },
   makePoster() {
     wx.showLoading({ title: '生成海报中' });
     const query = wx.createSelectorQuery();

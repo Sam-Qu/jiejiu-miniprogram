@@ -1,5 +1,7 @@
-// 数据层：打卡和设置存本地 wx.setStorageSync。
+// 数据层：打卡和设置先存本地 wx.setStorageSync，云同步成功后再备份到微信云开发。
 const KEY = 'jiejiu_data_v1';
+const logic = require('./recordLogic.js');
+let afterSaveHook = null;
 function pad0(n) { return n < 10 ? '0' + n : '' + n; }
 function todayDefault() { const d = new Date(); return d.getFullYear() + '-' + pad0(d.getMonth() + 1) + '-' + pad0(d.getDate()); }
 
@@ -91,16 +93,52 @@ function load() {
   d.checkins = sanitizeCheckins(d.checkins);
   d.cravings = sanitizeCravings(d.cravings);
   d.setupDone = !!d.setupDone;
+  d.updatedAt = typeof d.updatedAt === 'number' && isFinite(d.updatedAt) ? d.updatedAt : 0;
+  d.settingsUpdatedAt = typeof d.settingsUpdatedAt === 'number' && isFinite(d.settingsUpdatedAt) ? d.settingsUpdatedAt : 0;
+  d.deletedCravings = logic.sanitizeDeleted(d.deletedCravings);
   return d;
 }
 
-function save(d) {
+function save(d, opts) {
+  opts = opts || {};
   try {
-    wx.setStorageSync(KEY, d);
+    const next = d && typeof d === 'object' ? d : load();
+    if (!opts.silent) {
+      const now = Date.now();
+      next.updatedAt = now;
+      if (opts.settings) next.settingsUpdatedAt = now;
+    }
+    next.deletedCravings = logic.sanitizeDeleted(next.deletedCravings);
+    wx.setStorageSync(KEY, next);
+    if (!opts.silent && afterSaveHook) {
+      try { afterSaveHook(); } catch (e) {}
+    }
     return true;
   } catch (e) {
     return false;
   }
+}
+
+function setAfterSaveHook(fn) {
+  afterSaveHook = typeof fn === 'function' ? fn : null;
+}
+
+function replaceFromCloud(doc) {
+  const clean = logic.sanitizeDoc(doc);
+  const next = {
+    settings: clean.settings,
+    checkins: clean.checkins,
+    cravings: clean.cravings,
+    setupDone: clean.setupDone,
+    updatedAt: clean.updatedAt,
+    settingsUpdatedAt: clean.settingsUpdatedAt,
+    deletedCravings: clean.deletedCravings
+  };
+  return save(next, { silent: true });
+}
+
+function hasUserData(d) {
+  return logic.hasUserData(d || load());
 }
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -152,6 +190,8 @@ function removeCraving(d, key) {
   const idx = d.cravings.findIndex(c => cravingKey(c) === key);
   if (idx < 0) return false;
   d.cravings.splice(idx, 1);
+  if (!d.deletedCravings || typeof d.deletedCravings !== 'object') d.deletedCravings = {};
+  d.deletedCravings[key] = Date.now();
   return true;
 }
 
@@ -227,5 +267,6 @@ module.exports = {
   KEY, DEFAULT_SETTINGS, MILESTONES, RECOVERY,
   load, save, pad, dateStr, todayStr, parseDate, stats,
   defaultSettings, validateSettings, isDateStr,
-  reducedMlPerDay, cravingKey, removeCraving
+  reducedMlPerDay, cravingKey, removeCraving,
+  setAfterSaveHook, replaceFromCloud, hasUserData
 };

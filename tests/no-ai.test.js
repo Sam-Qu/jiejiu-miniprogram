@@ -31,6 +31,8 @@ assert.ok(sosJs.indexOf('requirePrivacy().then') < 0);
 assert.ok(settingsJs.indexOf('privacy.copyText') >= 0);
 assert.ok(settingsJs.indexOf('requirePrivacy().then') < 0);
 assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('拒酒话') >= 0);
+assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('不会要求你点登录') >= 0);
+assert.ok(fs.existsSync(path.join(root, 'cloudfunctions/sync/index.js')));
 
 ['pages/index/index.wxml', 'pages/records/records.wxml', 'pages/sos/sos.wxml',
   'pages/achieve/achieve.wxml', 'pages/settings/settings.wxml', 'pages/setup/setup.wxml',

@@ -2,11 +2,24 @@ const themeBehavior = require('../../utils/theme.js');
 const store = require('../../utils/store.js');
 Page({
   behaviors: [themeBehavior],
-  onShow() { this.syncTheme(); },
+  onShow() {
+    this.syncTheme();
+    this.enterHomeIfReady();
+  },
   data: { s: null, liang: 2, today: '' },
   onLoad() {
+    this.fillForm();
+  },
+  fillForm() {
     const d = store.load();
     this.setData({ s: d.settings, liang: +(d.settings.dailyMl / 50).toFixed(1), today: store.todayStr() });
+  },
+  enterHomeIfReady() {
+    if (store.load().setupDone) wx.switchTab({ url: '/pages/index/index' });
+  },
+  onCloudData() {
+    this.fillForm();
+    this.enterHomeIfReady();
   },
   field(e) {
     const k = e.currentTarget.dataset.k; const s = this.data.s;
@@ -38,7 +51,7 @@ Page({
     if (err) { wx.showToast({ title: err, icon: 'none' }); return; }
     const d = store.load();
     d.settings = this.data.s; d.setupDone = true;
-    if (!store.save(d)) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
+    if (!store.save(d, { settings: true })) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.switchTab({ url: '/pages/index/index' });
   }
 });

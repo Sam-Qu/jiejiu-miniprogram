@@ -75,6 +75,10 @@ Page({
   },
   intensityChange(e) { this.setData({ intensity: e.detail.value }); },
   drankChange(e) { this.setData({ drank: e.detail.value }); },
+  onCloudData() {
+    const d = store.load();
+    this.setData({ reason: d.settings.reason, dayNumber: store.stats(d).dayNumber });
+  },
   saveRecord() {
     const d = store.load(); const now = new Date();
     d.cravings.push({ ts: now.getTime(), date: store.todayStr(), hour: now.getHours(), intensity: this.data.intensity, scene: 'SOS', drank: this.data.drank });

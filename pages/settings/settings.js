@@ -1,6 +1,7 @@
 const themeBehavior = require('../../utils/theme.js');
 const store = require('../../utils/store.js');
 const privacy = require('../../utils/privacy.js');
+const sync = require('../../utils/sync.js');
 Page({
   behaviors: [themeBehavior],
   data: { s: null, liang: 2, today: '' },
@@ -18,7 +19,7 @@ Page({
     const err = store.validateSettings(this.data.s);
     if (err) { wx.showToast({ title: err, icon: 'none' }); return; }
     const d = store.load(); d.settings = this.data.s; d.setupDone = true;
-    if (!store.save(d)) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
+    if (!store.save(d, { settings: true })) { wx.showToast({ title: '保存失败，请检查存储空间', icon: 'none' }); return; }
     wx.showToast({ title: '已保存' });
   },
   exportData() {
@@ -27,10 +28,17 @@ Page({
     privacy.copyText(JSON.stringify(d, null, 2), '数据已复制到剪贴板', '复制失败，请稍后重试');
   },
   resetAll() {
-    wx.showModal({ title: '清空全部数据？', content: '打卡、渴望记录和设置都会删掉，无法恢复。', confirmText: '清空',
-      success: res => { if (res.confirm) { try { wx.removeStorageSync(store.KEY); } catch (e) {}
-        wx.showToast({ title: '已清空', icon: 'none' }); this.onShow(); } } });
+    wx.showModal({ title: '清空全部数据？', content: '打卡、渴望记录和设置都会删掉。如果已经同步到云端，云端这份也会一起删掉。', confirmText: '清空',
+      success: res => {
+        if (!res.confirm) return;
+        Promise.resolve(sync.wipe()).catch(() => {}).then(() => {
+          try { wx.removeStorageSync(store.KEY); } catch (e) {}
+          wx.showToast({ title: '已清空', icon: 'none' });
+          this.onShow();
+        });
+      } });
   },
+  onCloudData() { this.onShow(); },
   goPrivacy() { wx.navigateTo({ url: '/pages/privacy/privacy' }); },
   openWxPrivacy() { privacy.openPrivacyContract(); }
 });

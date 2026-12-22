@@ -61,5 +61,11 @@ Page({
   },
   goRecords() { wx.switchTab({ url: '/pages/records/records' }); },
   goSettings() { wx.navigateTo({ url: '/pages/settings/settings' }); },
-  goSos() { wx.switchTab({ url: '/pages/sos/sos' }); }
+  goSos() { wx.switchTab({ url: '/pages/sos/sos' }); },
+  onCloudData() {
+    const d = store.load();
+    if (!d.setupDone) return;
+    this.syncTheme();
+    this.refresh();
+  }
 });
