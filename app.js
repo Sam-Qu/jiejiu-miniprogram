@@ -1,3 +1,5 @@
+const sync = require('./utils/sync.js');
+
 App({
   globalData: { theme: 'light' },
   onLaunch() {
@@ -12,11 +14,19 @@ App({
     if (wx.cloud) {
       try { wx.cloud.init({ traceUser: true }); } catch (e) { console.warn('cloud init', e); }
     }
+    // 无感同步：失败也不挡首页，本地记录继续用。
+    try { sync.start(); } catch (e) { console.warn('cloud sync', e); }
   },
-  setTheme(theme) {
+  onShow() {
+    try { sync.syncNow(); } catch (e) {}
+  },
+  setTheme(theme, opts) {
     this.globalData.theme = theme;
     wx.setStorageSync('theme', theme);
     this.applyChrome(theme);
+    if (!(opts && opts.silent)) {
+      try { sync.schedulePush(); } catch (e) {}
+    }
   },
   applyChrome(theme) {
     const dark = theme === 'dark';

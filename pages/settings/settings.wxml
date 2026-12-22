@@ -29,9 +29,8 @@
   </view>
   <view class="card">
     <view class="card-title">数据</view>
-    <button class="btn-ghost" bindtap="exportData">导出数据（复制 JSON）</button>
     <button class="btn-ghost danger" bindtap="resetAll">清空全部数据</button>
-    <view class="muted" style="margin-top:16rpx;">打卡和设置只存在本机。换手机前先导出备份。详见隐私说明。</view>
+    <view class="muted" style="margin-top:16rpx;">打卡、渴望记录和设置会先存在本机，并同步到微信云开发。云开发暂时不可用时，仍使用本机记录。详见隐私说明。</view>
   </view>
   <view class="card">
     <view class="card-title">隐私与说明</view>

@@ -12,7 +12,18 @@
 .next { margin-top: 24rpx; }
 .quote-card { margin-top: 8rpx; }
 .quote-text { font-size: 30rpx; line-height: 1.7; }
-.checkin { margin: 30rpx 24rpx; height: 96rpx; line-height: 96rpx; font-size: 34rpx; }
+.checkin {
+  margin: 30rpx 24rpx;
+  height: 96rpx;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.checkin::after { border: none; }
 .done { text-align: center; }
 .stats { display: flex; margin: 0 24rpx; gap: 16rpx; }
 .taper-note { margin: 12rpx 28rpx 0; }

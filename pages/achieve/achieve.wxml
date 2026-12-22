@@ -25,9 +25,9 @@
     <view class="card-title">分享海报</view>
     <canvas id="poster" type="2d" class="poster-canvas"></canvas>
     <image wx:if="{{posterPath}}" src="{{posterPath}}" mode="widthFix" class="poster-img"></image>
-    <button class="btn-gold" bindtap="makePoster">生成海报</button>
+    <button wx:if="{{!posterPath}}" class="btn-gold" bindtap="makePoster">生成海报</button>
+    <button wx:if="{{posterPath}}" class="btn-gold" bindtap="sharePoster">分享给朋友</button>
     <button wx:if="{{posterPath}}" class="btn-ghost" style="margin-top:16rpx;" bindtap="savePoster">保存到相册</button>
-    <button class="btn-ghost" style="margin-top:16rpx;" open-type="share">分享给朋友</button>
   </view>
   <view class="bottom-space"></view>
 </view>

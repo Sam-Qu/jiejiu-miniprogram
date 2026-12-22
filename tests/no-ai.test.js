@@ -11,6 +11,9 @@ assert.strictEqual(app.tabBar.list.length, 4);
 assert.deepStrictEqual(app.tabBar.list.map(i => i.text), ['首页', '记录', 'SOS', '成就']);
 assert.ok(!app.permission['scope.record']);
 assert.ok(app.permission['scope.writePhotosAlbum']);
+assert.ok(!fs.existsSync(path.join(root, 'pages/ai')));
+assert.ok(fs.readFileSync(path.join(root, 'utils/privacy.js'), 'utf8').indexOf('scope.record') < 0);
+assert.ok(fs.readFileSync(path.join(root, 'utils/privacy.js'), 'utf8').indexOf('ensureRecord') < 0);
 assert.ok(tab.indexOf('pages/ai') < 0);
 assert.ok(tab.indexOf('AI伙伴') < 0);
 assert.ok(tab.indexOf("text: 'SOS'") >= 0);
@@ -28,9 +31,12 @@ const sosJs = fs.readFileSync(path.join(root, 'pages/sos/sos.js'), 'utf8');
 const settingsJs = fs.readFileSync(path.join(root, 'pages/settings/settings.js'), 'utf8');
 assert.ok(sosJs.indexOf('privacy.copyText') >= 0);
 assert.ok(sosJs.indexOf('requirePrivacy().then') < 0);
-assert.ok(settingsJs.indexOf('privacy.copyText') >= 0);
+assert.ok(settingsJs.indexOf('exportData') < 0);
 assert.ok(settingsJs.indexOf('requirePrivacy().then') < 0);
 assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('拒酒话') >= 0);
+assert.ok(fs.readFileSync(path.join(root, 'pages/privacy/privacy.wxml'), 'utf8').indexOf('不会要求你点登录') >= 0);
+assert.ok(fs.existsSync(path.join(root, 'cloudfunctions/sync/index.js')));
+assert.ok(fs.existsSync(path.join(root, 'cloudfunctions/recordSync/index.js')));
 
 ['pages/index/index.wxml', 'pages/records/records.wxml', 'pages/sos/sos.wxml',
   'pages/achieve/achieve.wxml', 'pages/settings/settings.wxml', 'pages/setup/setup.wxml',

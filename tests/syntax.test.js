@@ -23,7 +23,9 @@ files.forEach(file => {
 
 ['app.json', 'project.config.json', 'sitemap.json',
   'cloudfunctions/aiChat/config.json', 'cloudfunctions/voice/config.json',
-  'cloudfunctions/aiChat/package.json', 'cloudfunctions/voice/package.json'
+  'cloudfunctions/sync/config.json', 'cloudfunctions/recordSync/config.json',
+  'cloudfunctions/aiChat/package.json', 'cloudfunctions/voice/package.json',
+  'cloudfunctions/sync/package.json', 'cloudfunctions/recordSync/package.json'
 ].forEach(file => {
   JSON.parse(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
 });

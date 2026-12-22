@@ -11,8 +11,14 @@ Page({
     const badges = store.MILESTONES.slice(0, 9).map(m => ({ days: m, got: st.frac >= m, label: m >= 365 ? (m / 365) + ' 年' : m + ' 天' }));
     const elapsedHours = st.frac * 24;
     const recovery = store.RECOVERY.map(r => Object.assign({}, r, { reached: elapsedHours >= r.hours }));
-    this.setData({ badges, recovery, dayNumber: st.dayNumber, money: st.moneySaved.toFixed(0), soberPct: st.soberPct });
+    const money = st.moneySaved.toFixed(0);
+    const patch = { badges, recovery, dayNumber: st.dayNumber, money, soberPct: st.soberPct };
+    if (this.data.posterPath && (this._posterDay !== st.dayNumber || this._posterMoney !== money || this._posterPct !== st.soberPct || !d.setupDone)) {
+      patch.posterPath = '';
+    }
+    this.setData(patch);
   },
+  onCloudData() { this.onShow(); },
   makePoster() {
     wx.showLoading({ title: '生成海报中' });
     const query = wx.createSelectorQuery();
@@ -36,11 +42,34 @@ Page({
         ctx.font = '30px sans-serif'; ctx.fillStyle = '#6B7C77';
         ctx.fillText('省下 ¥' + this.data.money + ' · 清醒占比 ' + this.data.soberPct + '%', W / 2, 620);
         ctx.font = '26px sans-serif'; ctx.fillText('破戒不清零，一天一天来', W / 2, 700);
-        wx.canvasToTempFilePath({ canvas, success: r => { wx.hideLoading(); this.setData({ posterPath: r.tempFilePath }); },
+        wx.canvasToTempFilePath({ canvas, success: r => {
+          wx.hideLoading();
+          this._posterDay = this.data.dayNumber;
+          this._posterMoney = this.data.money;
+          this._posterPct = this.data.soberPct;
+          this.setData({ posterPath: r.tempFilePath });
+        },
           fail: () => { wx.hideLoading(); wx.showToast({ title: '生成失败', icon: 'none' }); } });
       } catch (e) {
         wx.hideLoading();
         wx.showToast({ title: '生成失败', icon: 'none' });
+      }
+    });
+  },
+  sharePoster() {
+    if (!this.data.posterPath) return;
+    if (typeof wx.showShareImageMenu !== 'function') {
+      wx.showToast({ title: '当前微信版本不能直接发送海报', icon: 'none' });
+      return;
+    }
+    // 发出去的是这张海报图片，不带小程序入口，也不改成转发首页。
+    wx.showShareImageMenu({
+      path: this.data.posterPath,
+      needShowEntrance: false,
+      fail: err => {
+        const msg = (err && err.errMsg) || '';
+        if (msg.indexOf('cancel') >= 0) return;
+        wx.showToast({ title: '海报发送失败，请稍后重试', icon: 'none' });
       }
     });
   },
@@ -49,7 +78,10 @@ Page({
     privacy.ensureAlbum().then(ok => {
       if (!ok) return;
       wx.saveImageToPhotosAlbum({ filePath: this.data.posterPath,
-        success: () => wx.showToast({ title: '已保存到相册' }),
+        success: () => {
+          wx.showToast({ title: '已保存到相册' });
+          this.setData({ posterPath: '' });
+        },
         fail: () => wx.showToast({ title: '保存失败，请允许相册权限', icon: 'none' }) });
     });
   },

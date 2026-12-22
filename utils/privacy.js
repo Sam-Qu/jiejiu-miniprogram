@@ -1,4 +1,4 @@
-// 隐私授权与系统权限：录音、相册、剪贴板都走这里，拒绝时给出可操作提示。
+// 隐私授权与系统权限：相册写入和剪贴板走这里，拒绝时给出可操作提示。
 function toast(title) {
   wx.showToast({ title: title, icon: 'none', duration: 2800 });
 }
@@ -55,10 +55,6 @@ function ensureScope(scope, deniedTip) {
   });
 }
 
-function ensureRecord() {
-  return ensureScope('scope.record', '当前体验版不使用麦克风。');
-}
-
 function ensureAlbum() {
   return ensureScope('scope.writePhotosAlbum', '保存海报需要写入相册的权限，请在设置中打开。');
 }
@@ -92,4 +88,4 @@ function openPrivacyContract() {
   }
 }
 
-module.exports = { requirePrivacy, ensureRecord, ensureAlbum, openPrivacyContract, copyText, toast };
+module.exports = { requirePrivacy, ensureAlbum, openPrivacyContract, copyText, toast };

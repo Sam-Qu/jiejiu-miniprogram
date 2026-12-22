@@ -5,7 +5,18 @@
 .mode.on { background: var(--primary); color: var(--on-primary); font-weight: 700; }
 .grid2 { display: flex; flex-wrap: wrap; gap: 16rpx; }
 .grid2 > view { width: calc(50% - 8rpx); }
-.main-btn { margin-top: 32rpx; height: 92rpx; line-height: 92rpx; font-size: 32rpx; }
+.main-btn {
+  margin-top: 32rpx;
+  height: 92rpx;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.main-btn::after { border: none; }
 .danger { margin-top: 16rpx; color: var(--warn); }
 .bottom-space { height: 40rpx; }
 .theme-row { display: flex; justify-content: space-between; align-items: center; font-size: 30rpx; }

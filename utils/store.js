@@ -1,5 +1,7 @@
-// 数据层：打卡和设置存本地 wx.setStorageSync。
+// 数据层：打卡和设置先存本地 wx.setStorageSync，云同步成功后再备份到微信云开发。
 const KEY = 'jiejiu_data_v1';
+const logic = require('./recordLogic.js');
+let afterSaveHook = null;
 function pad0(n) { return n < 10 ? '0' + n : '' + n; }
 function todayDefault() { const d = new Date(); return d.getFullYear() + '-' + pad0(d.getMonth() + 1) + '-' + pad0(d.getDate()); }
 
@@ -44,6 +46,37 @@ function sanitizeSettings(raw) {
   s.wineName = String(s.wineName || '').slice(0, 40);
   s.reason = String(s.reason || base.reason).slice(0, 200);
   s.mode = s.mode === 'taper' ? 'taper' : 'quit';
+  const startAt = Number(s.startAt);
+  if (isFinite(startAt) && startAt > 0) s.startAt = startAt;
+  else delete s.startAt;
+  return s;
+}
+
+function storedRecord() {
+  try {
+    const raw = wx.getStorageSync(KEY);
+    return raw && typeof raw === 'object' ? raw : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// 起始日是今天时，计时从这次开始的保存时刻算。已有记录如果没有开始时刻，继续按当天 0 点算。
+function applyStartAt(settings) {
+  const s = Object.assign({}, settings || {});
+  const prev = storedRecord();
+  const prevSettings = prev && prev.settings && typeof prev.settings === 'object' ? prev.settings : {};
+  const prevDone = !!(prev && prev.setupDone);
+  const prevStartAt = Number(prevSettings.startAt);
+  const hasPrevStartAt = isFinite(prevStartAt) && prevStartAt > 0;
+  if (s.startDate === todayStr()) {
+    if (hasPrevStartAt && prevDone && prevSettings.startDate === s.startDate) s.startAt = prevStartAt;
+    else if (!prevDone || prevSettings.startDate !== s.startDate) s.startAt = Date.now();
+    else if (hasPrevStartAt) s.startAt = prevStartAt;
+    else delete s.startAt;
+  } else {
+    delete s.startAt;
+  }
   return s;
 }
 
@@ -91,16 +124,59 @@ function load() {
   d.checkins = sanitizeCheckins(d.checkins);
   d.cravings = sanitizeCravings(d.cravings);
   d.setupDone = !!d.setupDone;
+  d.updatedAt = typeof d.updatedAt === 'number' && isFinite(d.updatedAt) ? d.updatedAt : 0;
+  d.settingsUpdatedAt = typeof d.settingsUpdatedAt === 'number' && isFinite(d.settingsUpdatedAt) ? d.settingsUpdatedAt : 0;
+  d.deletedCravings = logic.sanitizeDeleted(d.deletedCravings);
   return d;
 }
 
-function save(d) {
+function save(d, opts) {
+  opts = opts || {};
   try {
-    wx.setStorageSync(KEY, d);
+    const next = d && typeof d === 'object' ? d : load();
+    if (!opts.silent) {
+      const now = Date.now();
+      next.updatedAt = now;
+      if (opts.settings) next.settingsUpdatedAt = now;
+    }
+    next.deletedCravings = logic.sanitizeDeleted(next.deletedCravings);
+    if (opts.settings) {
+      try {
+        const sync = require('./sync.js');
+        if (sync && typeof sync.settingsAfterWipe === 'function') next.settings = sync.settingsAfterWipe(next.settings);
+      } catch (e) {}
+      next.settings = applyStartAt(next.settings);
+    }
+    wx.setStorageSync(KEY, next);
+    if (!opts.silent && afterSaveHook) {
+      try { afterSaveHook(); } catch (e) {}
+    }
     return true;
   } catch (e) {
     return false;
   }
+}
+
+function setAfterSaveHook(fn) {
+  afterSaveHook = typeof fn === 'function' ? fn : null;
+}
+
+function replaceFromCloud(doc) {
+  const clean = logic.sanitizeDoc(doc);
+  const next = {
+    settings: clean.settings,
+    checkins: clean.checkins,
+    cravings: clean.cravings,
+    setupDone: clean.setupDone,
+    updatedAt: clean.updatedAt,
+    settingsUpdatedAt: clean.settingsUpdatedAt,
+    deletedCravings: clean.deletedCravings
+  };
+  return save(next, { silent: true });
+}
+
+function hasUserData(d) {
+  return logic.hasUserData(d || load());
 }
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -152,6 +228,8 @@ function removeCraving(d, key) {
   const idx = d.cravings.findIndex(c => cravingKey(c) === key);
   if (idx < 0) return false;
   d.cravings.splice(idx, 1);
+  if (!d.deletedCravings || typeof d.deletedCravings !== 'object') d.deletedCravings = {};
+  d.deletedCravings[key] = Date.now();
   return true;
 }
 
@@ -175,10 +253,14 @@ function stats(d, now) {
   now = now || Date.now();
   const s = d.settings;
   const startDate = parseDate(s.startDate);
-  const start = isNaN(startDate.getTime()) ? now : startDate.getTime();
+  const midnight = isNaN(startDate.getTime()) ? now : startDate.getTime();
+  const startAt = Number(s.startAt);
+  // 有开始时刻时，首页计时、省钱、进度环和恢复阶段都从这一刻算。第几天仍按起始日的日历天数。
+  const start = isFinite(startAt) && startAt > 0 ? startAt : midnight;
   const elapsedMs = Math.max(0, now - start);
+  const calendarMs = Math.max(0, now - midnight);
   const totalDays = Math.floor(elapsedMs / 86400000);       // 完整天数
-  const dayNumber = totalDays + 1;                            // 第几天（起始日=第1天）
+  const dayNumber = Math.floor(calendarMs / 86400000) + 1;    // 第几天（起始日=第1天）
   const hours = Math.floor(elapsedMs / 3600000);
   const mins = Math.floor((elapsedMs % 3600000) / 60000);
   const secs = Math.floor((elapsedMs % 60000) / 1000);
@@ -227,5 +309,6 @@ module.exports = {
   KEY, DEFAULT_SETTINGS, MILESTONES, RECOVERY,
   load, save, pad, dateStr, todayStr, parseDate, stats,
   defaultSettings, validateSettings, isDateStr,
-  reducedMlPerDay, cravingKey, removeCraving
+  reducedMlPerDay, cravingKey, removeCraving,
+  setAfterSaveHook, replaceFromCloud, hasUserData
 };
