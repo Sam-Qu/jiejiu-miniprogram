@@ -12,6 +12,8 @@ Page({
     dailyQuote: ''
   },
   onShow() {
+    // 空字符串会退回全局标题「戒酒」。全角空格能盖住标题，导航栏和胶囊按钮都还在。
+    if (typeof wx.setNavigationBarTitle === 'function') wx.setNavigationBarTitle({ title: '　' });
     this.syncTheme();
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().setData({ selected: 0 });
     const d = store.load();
