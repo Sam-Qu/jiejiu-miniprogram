@@ -2,11 +2,13 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const logic = require('../utils/recordLogic.js');
-const cloudLogic = require('../cloudfunctions/sync/logic.js');
+const cloudLogic = require('../cloudfunctions/recordSync/logic.js');
 
 const clientLogic = fs.readFileSync(path.join(__dirname, '../utils/recordLogic.js'), 'utf8');
-const serverLogic = fs.readFileSync(path.join(__dirname, '../cloudfunctions/sync/logic.js'), 'utf8');
+const serverLogic = fs.readFileSync(path.join(__dirname, '../cloudfunctions/recordSync/logic.js'), 'utf8');
+const legacyServerLogic = fs.readFileSync(path.join(__dirname, '../cloudfunctions/sync/logic.js'), 'utf8');
 assert.strictEqual(clientLogic, serverLogic);
+assert.strictEqual(clientLogic, legacyServerLogic);
 
 const local = logic.sanitizeDoc({
   settings: { startDate: '2026-12-01', dailyMl: 100, wineName: '白酒' },
@@ -52,13 +54,15 @@ assert.strictEqual(uploaded.cravings.length, 1);
 
 assert.deepStrictEqual(cloudLogic.mergeDocs(local, cloud).checkins, merged.checkins);
 
-const syncFn = fs.readFileSync(path.join(__dirname, '../cloudfunctions/sync/index.js'), 'utf8');
-assert.ok(syncFn.indexOf('getWXContext') >= 0);
-assert.ok(syncFn.indexOf('OPENID') >= 0);
-assert.ok(syncFn.indexOf('event.openid') < 0);
-assert.ok(syncFn.indexOf('event.OPENID') < 0);
-assert.ok(syncFn.indexOf("COLLECTION = 'users'") >= 0);
-assert.ok(syncFn.indexOf('doc(openid)') >= 0);
+['cloudfunctions/recordSync/index.js', 'cloudfunctions/sync/index.js'].forEach(file => {
+  const syncFn = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  assert.ok(syncFn.indexOf('getWXContext') >= 0, file + ' must read WX context');
+  assert.ok(syncFn.indexOf('OPENID') >= 0, file + ' must use OPENID');
+  assert.ok(syncFn.indexOf('event.openid') < 0, file + ' must not trust event.openid');
+  assert.ok(syncFn.indexOf('event.OPENID') < 0, file + ' must not trust event.OPENID');
+  assert.ok(syncFn.indexOf("COLLECTION = 'users'") >= 0, file + ' must use users collection');
+  assert.ok(syncFn.indexOf('doc(openid)') >= 0, file + ' must key docs by openid');
+});
 
 ['app.js', 'utils/sync.js', 'utils/store.js', 'pages/index/index.js', 'pages/records/records.js',
   'pages/sos/sos.js', 'pages/settings/settings.js', 'pages/setup/setup.js'].forEach(file => {
@@ -110,7 +114,7 @@ assert.strictEqual(store.load().setupDone, false);
 const sync = require('../utils/sync.js');
 sync.start().then(result => {
   assert.ok(result.ok);
-  assert.strictEqual(calls[0].name, 'sync');
+  assert.strictEqual(calls[0].name, 'recordSync');
   assert.strictEqual(store.load().setupDone, true);
   assert.strictEqual(store.load().settings.wineName, '云端酒');
   assert.ok(store.load().checkins['2026-12-18']);

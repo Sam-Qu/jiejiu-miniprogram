@@ -92,7 +92,7 @@ function callSync(data) {
     if (!cloudReady()) return resolve({ ok: false, error: 'cloud-unavailable' });
     try {
       wx.cloud.callFunction({
-        name: 'sync',
+        name: 'recordSync',
         data: data,
         success: res => resolve((res && res.result) || { ok: false, error: 'empty-result' }),
         fail: err => resolve({ ok: false, error: (err && err.errMsg) || 'call-failed' })
