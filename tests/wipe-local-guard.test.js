@@ -143,10 +143,77 @@ async function scenario(kind) {
   assert.strictEqual(store.load().setupDone, true, kind + ' new setup kept');
 }
 
+async function staleFormSave(kind) {
+  const storage = {};
+  const cloud = makeCloud(kind);
+  bind(storage, cloud);
+  loadFresh();
+  let pageDef = null;
+  global.Page = (def) => { pageDef = def; };
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  require('../pages/settings/settings.js');
+  const page = Object.assign({}, pageDef, {
+    data: JSON.parse(JSON.stringify(pageDef.data)),
+    setData(patch) { Object.keys(patch).forEach(k => { this.data[k] = patch[k]; }); },
+    syncTheme() {}
+  });
+  global.getCurrentPages = () => [page];
+  await sync.start();
+  page.onShow();
+  page.resetAll();
+  await new Promise(r => setTimeout(r, 20));
+  // 清空后页面表单仍停在旧值。
+  page.data.s = Object.assign({}, page.data.s, { startDate: '2026-12-22', bottlePrice: 100 });
+  now += 1000;
+  page.save();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' stale form must not save old start date');
+  assert.notStrictEqual(store.load().settings.bottlePrice, 100, kind + ' stale form must not save old price');
+  cloud.set(JSON.parse(JSON.stringify(OLD)));
+  await sync.syncNow();
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23', kind + ' stale save then old cloud');
+  assert.deepStrictEqual(store.load().checkins, {}, kind + ' stale save checkins');
+}
+
+async function pendingWipeKeepsSave() {
+  const storage = {};
+  let failWipe = true;
+  const cloud = makeCloud('old');
+  const raw = cloud.handle;
+  cloud.handle = (opts) => {
+    if (failWipe && opts.data.action === 'wipe') return opts.success({ result: { ok: false, error: 'wipe-failed' } });
+    return raw(opts);
+  };
+  bind(storage, cloud);
+  loadFresh();
+  const store = require('../utils/store.js');
+  const sync = require('../utils/sync.js');
+  store.save(JSON.parse(JSON.stringify(OLD)), { settings: true });
+  await sync.start();
+  await sync.wipe();
+  assert.strictEqual(sync.pendingWipe(), true);
+  now += 1000;
+  const saved = store.load();
+  saved.settings = Object.assign({}, saved.settings, { startDate: '2026-12-23', bottlePrice: 0 });
+  saved.setupDone = true;
+  store.save(saved, { settings: true });
+  failWipe = false;
+  await sync.syncNow();
+  assert.strictEqual(store.load().setupDone, true, 'retry wipe must keep the post-clear save');
+  assert.strictEqual(store.load().settings.startDate, '2026-12-23');
+}
+
 (async () => {
   await scenario('old');
   now = new RealDate('2026-12-23T04:10:00Z').getTime();
   await scenario('new');
+  now = new RealDate('2026-12-23T04:16:00Z').getTime();
+  await staleFormSave('old');
+  now = new RealDate('2026-12-23T04:16:00Z').getTime();
+  await staleFormSave('new');
+  now = new RealDate('2026-12-23T04:16:00Z').getTime();
+  await pendingWipeKeepsSave();
   console.log('wipe local guard checks passed');
 })().catch(err => {
   console.error(err);

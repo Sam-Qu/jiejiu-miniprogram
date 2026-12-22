@@ -5,6 +5,7 @@ const logic = require('./recordLogic.js');
 
 const WIPE_KEY = 'jiejiu_pending_wipe';
 const WIPED_AT_KEY = 'jiejiu_wiped_at';
+const EDITED_AFTER_WIPE_KEY = 'jiejiu_edited_after_wipe';
 const listeners = [];
 let started = false;
 let timer = null;
@@ -38,6 +39,24 @@ function wipedAt() {
 
 function setWipedAt(ts) {
   try { wx.setStorageSync(WIPED_AT_KEY, ts); } catch (e) {}
+}
+
+function editedAfterWipe() {
+  try { return !!wx.getStorageSync(EDITED_AFTER_WIPE_KEY); } catch (e) { return false; }
+}
+
+function setEditedAfterWipe(on) {
+  try {
+    if (on) wx.setStorageSync(EDITED_AFTER_WIPE_KEY, 1);
+    else wx.removeStorageSync(EDITED_AFTER_WIPE_KEY);
+  } catch (e) {}
+}
+
+function savedAfterWipe() {
+  const at = wipedAt();
+  if (!at) return false;
+  const d = store.load();
+  return !!(d.setupDone && (d.settingsUpdatedAt || 0) > at);
 }
 
 function stripPreWipe(doc) {
@@ -175,13 +194,13 @@ function syncNow() {
       if (!(wiped && wiped.ok)) return wiped;
       if (startedEpoch !== epoch) return wiped;
       setPendingWipe(false);
-      clearLocalRecords();
+      if (!savedAfterWipe()) clearLocalRecords();
       if (!logic.hasUserData(localPayload())) return wiped;
     }
     const result = await callSync({ action: 'sync', payload: localPayload() });
     if (startedEpoch !== epoch || pendingWipe()) return result || { ok: false, error: 'stale-sync' };
     if (result && result.ok && result.wiped) {
-      clearLocalRecords();
+      if (!savedAfterWipe()) clearLocalRecords();
       notify();
       refreshCurrentPage();
       return result;
@@ -213,6 +232,7 @@ function wipe() {
   epoch += 1;
   const writesAtStart = localWriteSerial;
   setWipedAt(Date.now());
+  setEditedAfterWipe(false);
   setPendingWipe(true);
   clearLocalRecords();
   notify();
@@ -231,5 +251,5 @@ function wipe() {
 }
 
 module.exports = {
-  start, syncNow, schedulePush, wipe, onApplied, cloudReady, pendingWipe
+  start, syncNow, schedulePush, wipe, onApplied, cloudReady, pendingWipe, wipedAt, editedAfterWipe, setEditedAfterWipe
 };
